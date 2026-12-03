@@ -35,7 +35,7 @@ Issues
   - Done (completed): fixed or implemented (link the PR under Development via `addCloseIssueReferences`, milestone of the release), or answered and the reporter confirmed it works.
   - Not planned: answered without confirmation, no reply, outside motionEye (Motion, motionEyeOS, add-on, OS, hardware), won't do, obsolete version.
   - Duplicate: `status=Duplicate` + `duplicate_issue_id` (REST id of the original; other repositories work, PRs do not) + `duplicate` label.
-  - Closed issues take a new status without reopening; it adds a "closed" event (and "marked as duplicate" on the original).
+  - Set the reason/status only when closing. **Never change the reason or status of an already closed issue, not even to correct one** (MichaIng, 2026-12-03): every change emails all subscribers and repo followers; ~240 changes on 2026-12-03 made him remove our access overnight.
 - Labels on close: type label if missing (`bug`, `feature`, `enhancement`, `documentation`, `question`), keep maintainers' labels, drop wrong ones, never leave zero labels; no area labels on issues unless asked.
 - Recent threads: answer what the reporter is stuck on and wait; close at once only when implemented.
 - A wrong comment of ours is edited in place, no correction comment.
@@ -49,12 +49,12 @@ PRs
 - Stale-for-years PRs may be taken over (credit + Supersedes); month-old ones not.
 
 
-## Current state (2026-12-03)
+## Current state (2026-12-04)
 
-- **Upstream access: READ only since 2026-12-03** (was push + triage). Status changes stopped with 403 mid-run. Nothing upstream can be changed until it is back.
-- 42 issues were set to Done by mistake and could not be reverted to Not planned (403): `grep -P '\tDone\t' issues.tsv` rows with note "revert to Not planned".
+- Upstream access: push + triage (removed overnight on 2026-12-03 after the notification flood, restored by MichaIng after the user's email).
+- 42 issues were set to Done by mistake on 2026-12-03 and stay so, as MichaIng asked (rows marked MISTAKE in `issues.tsv`).
 - Open PRs, held branches, follow-ups: `prs.md`.
-- Issue statuses (public preview, 2026-11-23): see the Duplicate/Done rules above; `status:Duplicate` 103 at last count.
+- Issue statuses (public preview, 2026-11-23): see the Duplicate/Done rules above; only when closing.
 
 ## Files
 
