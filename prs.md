@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | #3584 | fix/schedule-continuous | #1630 | review required | wsswitch eventstart/eventend while the schedule runs; Docker run 2026-11-15 only |
 | #3585 | fix/slider-touch | #771 | approved | pointer events + `touch-action: pan-y`; Playwright only, not on a real phone; vivarium preview offered, no answer |
-| #3587 | docs/docker-camera-devices | #2824 | review required | checked on the Pi 5 with Docker 26.1.5 |
+| #3587 | docs/docker-camera-devices | #2824 | review required | `--device` loop + restart after adding a camera; cgroup rule and `/dev` bind dropped on MichaIng's review (2026-12-04, ac51637b) |
 | #3588 | fix/overnight-schedule | refers #1712 | review required | 22:00-06:00 days; merges with #3584 without conflict (779 passed) |
 
 All four: milestone v0.45.0, assignee set, CodeFactor re-run by re-push on 2026-12-02 (missed webhook during GitHub's 2026-12-01 incident).
