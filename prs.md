@@ -20,7 +20,7 @@ All four: milestone v0.45.0, assignee set, CodeFactor re-run by re-push on 2026-
 | enh/invert-mask | #926 | "Invert Mask" button; new English string |
 | enh/login-enable-reboot | #1290 | `GET /login` returns `enable_reboot`; also update `motioneye/openapi.json` (GET /login/ schema) |
 | enh/remote-ui-link | #1358 | "Remote motionEye UI" link for remote cameras |
-| enh/rtsps | #2914 | rtsps:// cameras; also update `openapi.json` (scheme list); #2913 is its duplicate |
+| enh/rtsps | #2914 | rtsps:// cameras; also update `openapi.json` (scheme list); align the TLS check with the "Verify certificate" switch of #3590; #2913 is its duplicate |
 | enh/webhook-put | #852 | PUT/PUTf/PUTj web hooks |
 | fix/disk-by-id-names | — (promised in #3565) | **held by the user ("まだ出さない")** |
 
