@@ -37,3 +37,4 @@
 - 2026-12-04: #3587 MichaIng: cgroup rule + /dev bind expose too much, restart instead; ac51637b drops them, PR body updated, agreeing reply discussion_r4801335868. Restart/compose claims then checked on the Pi.
 - 2026-12-04: #3587 restart claims checked on the Pi 5 (Docker 26.1.5, Compose 2.26.1 installed): new node /dev/loop42 not in the container after docker restart, present after the same docker run again; compose up -d after adding it to the override recreates the container with it. PR body updated; Pi shut down.
 - 2026-12-04: #3589 (MichaIng, Beta 0.45.0b2, dev -> beta) labelled meta only, as the earlier beta PRs #3513, #3355, #3336, #3312; milestone v0.45.0 was set already.
+- 2026-12-05: #3590 (free-cup-holder-exe, Add Camera test: verify-certificate switch + https default port fix) labelled feature, security, Python, JavaScript, as #3476; milestone/assignee were set.
