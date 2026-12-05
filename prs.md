@@ -7,8 +7,9 @@
 | PR | branch | fixes | state | note |
 |---|---|---|---|---|
 | #3585 | fix/slider-touch | #771 | approved | pointer events + `touch-action: pan-y`; Playwright only, not on a real phone; vivarium preview offered, no answer |
+| #3591 | enh/webhook-put | #852 | review required | PUT/PUTf/PUTj; config.py method check extended (dev added it after the branch); 781 passed |
 
-#3585: milestone v0.45.0, assignee set, CodeFactor re-run by re-push on 2026-12-02 (missed webhook during GitHub's 2026-12-01 incident).
+Both: milestone v0.45.0, assignee set; #3585 CodeFactor re-run by re-push on 2026-12-02 (missed webhook during GitHub's 2026-12-01 incident).
 
 ## Prepared, not submitted
 
@@ -18,7 +19,6 @@
 | enh/login-enable-reboot | #1290 | `GET /login` returns `enable_reboot`; also update `motioneye/openapi.json` (GET /login/ schema) |
 | enh/remote-ui-link | #1358 | "Remote motionEye UI" link for remote cameras |
 | enh/rtsps | #2914 | rtsps:// cameras; also update `openapi.json` (scheme list); align the TLS check with the "Verify certificate" switch of #3590; #2913 is its duplicate |
-| enh/webhook-put | #852 | PUT/PUTf/PUTj web hooks |
 | fix/disk-by-id-names | — (promised in #3565) | **held by the user ("まだ出さない")** |
 
 ## Ideas, not started
