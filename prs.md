@@ -1,6 +1,6 @@
-# PRs and branches (2026-12-03)
+# PRs and branches (2026-12-06)
 
-81 of our PRs merged so far; the full history is in GitHub (`gh pr list --author JamBalaya56562 --state all`) and `archive/pr-drafts.md`.
+82 of our PRs merged so far; the full history is in GitHub (`gh pr list --author JamBalaya56562 --state all`) and `archive/pr-drafts.md`.
 
 ## Open PRs
 
@@ -9,9 +9,8 @@
 | #3584 | fix/schedule-continuous | #1630 | review required | wsswitch eventstart/eventend while the schedule runs; Docker run 2026-11-15 only |
 | #3585 | fix/slider-touch | #771 | approved | pointer events + `touch-action: pan-y`; Playwright only, not on a real phone; vivarium preview offered, no answer |
 | #3587 | docs/docker-camera-devices | #2824 | review required | `--device` loop + restart after adding a camera; cgroup rule and `/dev` bind dropped on MichaIng's review (2026-12-04, ac51637b) |
-| #3588 | fix/overnight-schedule | refers #1712 | review required | 22:00-06:00 days; merges with #3584 without conflict (779 passed) |
 
-All four: milestone v0.45.0, assignee set, CodeFactor re-run by re-push on 2026-12-02 (missed webhook during GitHub's 2026-12-01 incident).
+All three: milestone v0.45.0, assignee set, CodeFactor re-run by re-push on 2026-12-02 (missed webhook during GitHub's 2026-12-01 incident).
 
 ## Prepared, not submitted
 
