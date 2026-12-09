@@ -9,8 +9,9 @@
 | #3591 | enh/webhook-put | #852 | review required | PUT/PUTf/PUTj + POSTt/PUTt (query percent-decoded as text/plain body; added 2026-12-10 on MichaIng's suggestion); config.py method check extended; 790 passed |
 | #3592 | enh/login-enable-reboot | #1290 | review required | reworked 2026-12-10 on MichaIng's comment: new admin-only GET /settings/ (all motioneye.conf options, listed explicitly, motion_control_authentication masked); GET /login/ unchanged; 794 passed; branch name kept (the PR head) |
 | #3593 | enh/rtsps | #2914 | review required | rtsps:// test over TLS, port 322, Verify certificate switch as #3590; 791 passed; real server + fake RTSPS camera |
+| #3594 | fix/rtsp-camera-name | — | review required | RTSP camera name "Cam RTSP/TCP Camera" again (space went in front since a283e958, 2015); 787 passed; conflicts with #3593 in handle_success: rebase whichever is left, keep the prefix form for RTSPS too |
 
-All three: milestone v0.45.0, assignee set.
+All four: milestone v0.45.0, assignee set.
 
 ## Prepared, not submitted
 
@@ -28,4 +29,3 @@ All three: milestone v0.45.0, assignee set.
 - API error answers found on #3524/#3525 reviews (2026-11-06): 500s on unknown camera, missing fields, missing media, timelapse args; check against current dev before work (details in `archive/README-2026-11.md`, Follow-up ideas).
 - Pi 5 + libcamerify: 320x240 gives a green band (cause not looked into).
 
-- Pre-existing (dev): RTSP camera names get a leading space and no space before "RTSP" (`" FakeCamRTSP/TCP Camera"`, rtsp.py handle_success `identifier = ' ' + identifier`); separate fix, not in #3593.
