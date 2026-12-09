@@ -6,7 +6,7 @@
 
 | PR | branch | fixes | state | note |
 |---|---|---|---|---|
-| #3591 | enh/webhook-put | #852 | review required | PUT/PUTf/PUTj; config.py method check extended (dev added it after the branch); 781 passed |
+| #3591 | enh/webhook-put | #852 | review required | PUT/PUTf/PUTj + POSTt/PUTt (query percent-decoded as text/plain body; added 2026-12-10 on MichaIng's suggestion); config.py method check extended; 790 passed |
 | #3592 | enh/login-enable-reboot | #1290 | review required | reworked 2026-12-10 on MichaIng's comment: new admin-only GET /settings/ (all motioneye.conf options, listed explicitly, motion_control_authentication masked); GET /login/ unchanged; 794 passed; branch name kept (the PR head) |
 
 Both: milestone v0.45.0, assignee set.
