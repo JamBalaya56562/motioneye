@@ -1,16 +1,15 @@
 # PRs and branches (2026-12-06)
 
-84 of our PRs merged so far; the full history is in GitHub (`gh pr list --author JamBalaya56562 --state all`) and `archive/pr-drafts.md`.
+85 of our PRs merged so far; the full history is in GitHub (`gh pr list --author JamBalaya56562 --state all`) and `archive/pr-drafts.md`.
 
 ## Open PRs
 
 | PR | branch | fixes | state | note |
 |---|---|---|---|---|
-| #3585 | fix/slider-touch | #771 | approved | pointer events + `touch-action: pan-y`; Playwright only, not on a real phone; vivarium preview offered, no answer |
 | #3591 | enh/webhook-put | #852 | review required | PUT/PUTf/PUTj; config.py method check extended (dev added it after the branch); 781 passed |
 | #3592 | enh/login-enable-reboot | #1290 | review required | GET /login/ returns enable_reboot; openapi.json updated; 780 passed |
 
-All three: milestone v0.45.0, assignee set; #3585 CodeFactor re-run by re-push on 2026-12-02 (missed webhook during GitHub's 2026-12-01 incident).
+Both: milestone v0.45.0, assignee set.
 
 ## Prepared, not submitted
 
