@@ -18,7 +18,7 @@ All three: milestone v0.45.0, assignee set; #3585 CodeFactor re-run by re-push o
 |---|---|---|
 | enh/invert-mask | #926 | "Invert Mask" button; new English string |
 | enh/remote-ui-link | #1358 | "Remote motionEye UI" link for remote cameras |
-| enh/rtsps | #2914 | rtsps:// cameras; also update `openapi.json` (scheme list); align the TLS check with the "Verify certificate" switch of #3590 (merged 2026-12-09 as 2e2101e8); #2913 is its duplicate |
+| enh/rtsps | #2914 | rtsps:// cameras; certificate checked unless the "Verify certificate" switch of #3590 is off (done 2026-12-10, 5203670d); openapi.json scheme lists + verify description updated; #2913 is its duplicate; dialog not clicked through yet |
 | fix/disk-by-id-names | — (promised in #3565) | **held by the user ("まだ出さない")** |
 
 ## Ideas, not started
