@@ -1,6 +1,6 @@
-# PRs and branches (2026-12-06)
+# PRs and branches (2026-12-12)
 
-85 of our PRs merged so far; the full history is in GitHub (`gh pr list --author JamBalaya56562 --state all`) and `archive/pr-drafts.md`.
+86 of our PRs merged so far; the full history is in GitHub (`gh pr list --author JamBalaya56562 --state all`) and `archive/pr-drafts.md`.
 
 ## Open PRs
 
@@ -8,10 +8,9 @@
 |---|---|---|---|---|
 | #3591 | enh/webhook-put | #852 | review required | PUT/PUTf/PUTj + POSTt/PUTt (query percent-decoded as text/plain body; added 2026-12-10 on MichaIng's suggestion); config.py method check extended; 790 passed |
 | #3592 | enh/login-enable-reboot | #1290 | review required | reworked 2026-12-10 on MichaIng's comment: new admin-only GET /settings/ (all motioneye.conf options, listed explicitly, motion_control_authentication masked); GET /login/ unchanged; 794 passed; branch name kept (the PR head) |
-| #3593 | enh/rtsps | #2914 | review required | rtsps:// test over TLS, port 322, Verify certificate switch as #3590; 791 passed; real server + fake RTSPS camera |
-| #3594 | fix/rtsp-camera-name | — | review required | RTSP camera name "Cam RTSP/TCP Camera" again (space went in front since a283e958, 2015); 787 passed; conflicts with #3593 in handle_success: rebase whichever is left, keep the prefix form for RTSPS too |
+| #3593 | enh/rtsps | #2914 | review required | rtsps:// test over TLS, port 322, Verify certificate switch as #3590; 791 passed; real server + fake RTSPS camera; rebased 2026-12-12 onto #3594 (name "Cam RTSPS Camera", prefix form) |
 
-All four: milestone v0.45.0, assignee set.
+All three: milestone v0.45.0, assignee set.
 
 ## Prepared, not submitted
 
