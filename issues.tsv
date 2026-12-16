@@ -377,7 +377,7 @@
 1354	closed:duplicate	Duplicate	2026-11-09	JamBalaya56562	#302	duplicate,feature	2026-11-09	Closing as a duplicate of #302 for removing the oldest files when free space runs low. Moving the lifetime opt	not planned: duplicate of #302; UI move left for a new issue | duplicate
 1355	closed:not_planned	-	2026-11-15	JamBalaya56562	-	enhancement,motion	2026-11-15	As @jasaw explained, motion counts `minimum_motion_frames` in frames, and with automatic exposure the real fra	-
 1356	closed:completed	-	2026-10-26	JamBalaya56562	-	documentation,Raspberry Pi,legacy motionEye	2026-10-26	The per-distribution installation pages have been removed from the wiki (December 2025). There is now a single	-
-1358	open	-	-	-	-	enhancement	-	-	"Remote motionEye UI" link for proto motioneye cameras (`device_url` minus `/config/N`) | S | two Docker motionEyes
+1358	closed:completed	Done	2026-12-16	Marijn0	-	enhancement	-	-	"Remote motionEye UI" link for proto motioneye cameras (`device_url` minus `/config/N`) | S | two Docker motionEyes | PR #3597 merged (f9404b06)
 1359	open	-	-	-	-	enhancement	-	-	Manual capture mode implies manual snapshots: `depends="captureMode!=manual"` on the switch, force `@manual_snapshots` on save | S | `tests/test_confi
 1364	closed:completed	-	2026-11-07	JamBalaya56562	-	question,Raspberry Pi,legacy motionEye	2026-11-07	Closing as answered: as Pi-DD found above, a script in the configuration folder (`/etc/motioneye` on a standar	-
 1374	closed:completed	-	2026-11-10	JamBalaya56562	-	question,motion,docker,legacy motionEye	2026-11-10	As found above, the CPU goes to Motion (720% in the `top` output), which decodes all 26 RTSP streams even for 	completed, Motion decoding | −troubleshooting, +question, +motion, +docker, +legacy motionEye
