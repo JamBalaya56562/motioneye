@@ -35,6 +35,7 @@ def _no_media_state():
         _prepared_files={},
         _timelapse_process=None,
         _timelapse_data=None,
+        _timelapse_error=None,
         _timelapse_camera_id=None,
     )
 
@@ -95,6 +96,27 @@ class PreparedFilesPerCameraTest(HandlerTestCase):
     def test_check_shows_no_progress_of_another_camera(self):
         mediafiles._timelapse_camera_id = 2
         mediafiles._timelapse_process = _running(0.5)
+
+        for user in _OTHERS:
+            with self.subTest(user=user):
+                response = self._get('1/timelapse/g/?check=true', user)
+
+                self.assertEqual({'progress': -1, 'data': None}, loads(response.body))
+
+    def test_check_tells_why_the_movie_failed_only_to_its_camera(self):
+        mediafiles._timelapse_camera_id = 2
+        mediafiles._timelapse_error = 'no pictures to make a movie of'
+
+        response = self._get('2/timelapse/g/?check=true', 'admin')
+        self.assertEqual(
+            {
+                'progress': -1,
+                'data': None,
+                'error': 'failed to make the timelapse movie: '
+                'no pictures to make a movie of',
+            },
+            loads(response.body),
+        )
 
         for user in _OTHERS:
             with self.subTest(user=user):

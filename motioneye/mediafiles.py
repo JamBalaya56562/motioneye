@@ -115,6 +115,8 @@ _prepared_files: dict = {}
 
 _timelapse_process: Any = None
 _timelapse_data = None
+# why the last timelapse made no movie, told to whoever follows the run
+_timelapse_error: str | None = None
 # the camera of the timelapse: only it gets to follow the run and fetch the movie
 _timelapse_camera_id = None
 
@@ -978,6 +980,7 @@ def get_zipped_content(camera_config: dict, media_type: str, group: str) -> Awai
 def make_timelapse_movie(camera_config, framerate, interval, group: str):
     global _timelapse_process
     global _timelapse_data
+    global _timelapse_error
     global _timelapse_camera_id
 
     target_dir: str = camera_config['target_dir']
@@ -993,6 +996,7 @@ def make_timelapse_movie(camera_config, framerate, interval, group: str):
 
     # the previous movie goes before the slot changes camera, never after
     _timelapse_data = None
+    _timelapse_error = None
     _timelapse_camera_id = camera_config['@id']
     parent_pipe, child_pipe = multiprocessing.Pipe(duplex=False)
     _timelapse_process = multiprocessing.Process(
@@ -1020,6 +1024,8 @@ def make_timelapse_movie(camera_config, framerate, interval, group: str):
                 break
 
     def poll_media_list_process():
+        global _timelapse_error
+
         if _timelapse_process.is_alive():  # not finished yet
             now = datetime.now()
             delta = now - started[0]
@@ -1033,6 +1039,7 @@ def make_timelapse_movie(camera_config, framerate, interval, group: str):
                 with suppress(Exception):  # nevermind
                     os.kill(_timelapse_process.pid, SIGTERM)
 
+                _timelapse_error = 'timeout listing the pictures'
                 _timelapse_process.progress = -1
 
         else:  # finished
@@ -1040,6 +1047,7 @@ def make_timelapse_movie(camera_config, framerate, interval, group: str):
             logging.debug(f'media listing process has returned {len(media_list)} files')
 
             if not media_list:
+                _timelapse_error = 'no pictures to make a movie of'
                 _timelapse_process.progress = -1
 
                 return
@@ -1074,6 +1082,7 @@ def make_timelapse_movie(camera_config, framerate, interval, group: str):
 
     def make_movie(pictures: list) -> None:
         global _timelapse_process
+        global _timelapse_error
 
         # don't specify file format with -f, let ffmpeg work it out from the extension
         cmd: list = [
@@ -1112,6 +1121,7 @@ def make_timelapse_movie(camera_config, framerate, interval, group: str):
 
         except OSError as e:
             logging.error(f'failed to start ffmpeg: {e}')
+            _timelapse_error = f'failed to start ffmpeg: {e}'
             # end the timelapse, or every next one is refused as already running
             _timelapse_process.progress = -1
 
@@ -1135,6 +1145,7 @@ def make_timelapse_movie(camera_config, framerate, interval, group: str):
     def _poll_movie_process(pictures: list, output: list):
         global _timelapse_process
         global _timelapse_data
+        global _timelapse_error
         output_chunk: bytes = b''
 
         if _timelapse_process.poll() is None:  # not finished yet
@@ -1197,6 +1208,7 @@ def make_timelapse_movie(camera_config, framerate, interval, group: str):
                     b''.join(output).decode(errors='replace'),
                 )
                 _timelapse_data = None
+                _timelapse_error = f'ffmpeg failed (exit code {exit_code})'
 
                 with suppress(Exception):  # nothing we can do about it
                     os.remove(tmp_filename)
@@ -1218,6 +1230,7 @@ def make_timelapse_movie(camera_config, framerate, interval, group: str):
                     logging.error(
                         f'failed to read timelapse movie file "{tmp_filename}": {e}'
                     )
+                    _timelapse_error = 'failed to read the movie'
 
                 finally:
                     with suppress(Exception):  # nothing we can do about it
@@ -1239,9 +1252,17 @@ def check_timelapse_movie(camera_id=None):
         ):
             return {'progress': _timelapse_process.progress, 'data': None}
 
-        return {'progress': _timelapse_process.progress, 'data': _timelapse_data}
+        return _finished_timelapse(_timelapse_process.progress)
 
-    return {'progress': -1, 'data': _timelapse_data}
+    return _finished_timelapse(-1)
+
+
+def _finished_timelapse(progress) -> dict:
+    status = {'progress': progress, 'data': _timelapse_data}
+    if _timelapse_error:
+        status['error'] = 'failed to make the timelapse movie: ' + _timelapse_error
+
+    return status
 
 
 def get_media_preview(
