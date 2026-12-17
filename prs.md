@@ -18,6 +18,10 @@
 
 | branch | fixes | note |
 |---|---|---|
+| fix/config-add-fields | — | f585e408, stocked 2026-12-18: `POST /config/add/` without a field add_camera() reads (proto, path, scheme/host/port, netcam username/password) gave 500; now `{"error": "missing host"}` like the remote id error; openapi 200 text; 886 passed, 5 of 6 new tests fail on dev |
+| fix/missing-media-404 | — | 3dbc8c87, stocked 2026-12-18: movie playback/download of a missing file 500 (validate_absolute_path skipped StaticFileHandler's check), picture download empty 200; both 404 no such movie/picture; openapi 404 text; 883 passed, movie test fails on dev (picture part not re-run on dev; verified 2026-11-06 with a real server) |
+| fix/test-missing-settings | — | b597d39c, stocked 2026-12-18: `/config/{id}/test/` without a setting: upload_service/network_share 500, email/telegram bare key name; now `missing <fields>` before the test (smtp_tls left out: #3607 makes it optional); openapi 200 text; 885 passed, 3 new tests fail on dev. Same function as #3606/#3607, merges clean |
+| fix/delete-ungrouped | — | a87bb2d5, stocked 2026-12-18: a hub asks for `delete_all/ungrouped`; files were deleted but the answer was an error (folder `ungrouped` looked for); del_media_group now maps `ungrouped` like _list_media_files; 884 passed, 3 new tests fail on dev |
 | fix/disk-by-id-names | — (promised in #3565) | **held by the user ("まだ出さない")**; rebased 2026-12-17 onto 388a7c34 (907dd914; dev change was translations + version only, not tested locally) |
 
 ## Ideas, not started
@@ -26,7 +30,8 @@
 - #883 still images outside the working schedule: set `snapshot_interval` at runtime via Motion `config/set` from wsswitch (Motion 4.7.1 snaps while paused, checked in `mlp_snapshot`); after #3584 (same file).
 - Run the email/Telegram senders from the server instead of `on_event_start` (#2543 rest, MichaIng on #3544).
 - Restrict "Run a Command" to one executable with literal arguments (MichaIng on #3544).
-- API error answers found on #3524/#3525 reviews (2026-11-06; details in `archive/README-2026-11.md`, Follow-up ideas). Submitted 2026-12-17: timelapse args (#3605), unknown camera rem/test (#3606), Test Email smtp_tls (#3607). Still open: `config/add` without required fields (500), missing media file (500 / empty 200), `test` with missing upload/network-share settings (500), custom action answer, `delete_all/ungrouped` error, timelapse failure not reported, mjpeg "unknown operation". Legacy-hash login: #3608.
+- API error answers found on #3524/#3525 reviews (2026-11-06; details in `archive/README-2026-11.md`, Follow-up ideas). Submitted 2026-12-17: timelapse args (#3605), unknown camera rem/test (#3606), Test Email smtp_tls (#3607). Stocked 2026-12-18 (not submitted): config/add fields, missing media 404, test missing settings, delete_all/ungrouped. Still open (need a UI decision): custom action answer, timelapse failure not reported, mjpeg "unknown operation".
+- HEAD on `/movie/{id}/playback|download/...` gives 500 for any file: `BaseHandler.head(*args, **kwargs)` is not used, MoviePlaybackHandler's head() (StaticFileHandler) gets `camera_id=` and fails (found 2026-12-18 on dev 388a7c34 in a handler test). Legacy-hash login: #3608.
 - Directions MichaIng gave on feature issues (2026-12-17), none started: #2400 camera-lost notifications aligned with motion start/end (command, webhook, Telegram, email); #3093 snapshot timer via Motion action API during an event; #2775 source strings from Esperanto to English; #2976 dummy camera as a local FFmpeg RTSP stream; #3323 zipped download button. #2826 `?token=` is not wanted (no credentials in URLs).
 - Pi 5 + libcamerify: 320x240 gives a green band (cause not looked into).
 
