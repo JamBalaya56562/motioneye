@@ -894,6 +894,17 @@ def get_media_content(camera_config: dict, path: str):
         return None
 
 
+def group_exists(camera_config: dict, group: str) -> bool:
+    """Tells if the camera has the folder of a group; a hub asks for the files
+    outside any folder as 'ungrouped'."""
+    target_dir: str = camera_config['target_dir']
+    utils.validate_paths(group, target_dir=target_dir)
+    if group == 'ungrouped':
+        group = ''
+
+    return os.path.isdir(os.path.join(target_dir, group))
+
+
 def get_zipped_content(camera_config: dict, media_type: str, group: str) -> Awaitable:
     # gives the zip, nothing (b'') if it was refused for its size, or None if it failed
     target_dir: str = camera_config['target_dir']

@@ -572,6 +572,10 @@ class PictureHandler(BaseHandler):
         logging.debug(f'preparing zip file for group "{group}" of camera {camera_id}')
 
         if utils.is_local_motion_camera(camera_config):
+            if not mediafiles.group_exists(camera_config, group):
+                self.finish_json({'error': 'no such group'})
+                return
+
             data = await mediafiles.get_zipped_content(
                 camera_config, media_type='picture', group=group
             )
