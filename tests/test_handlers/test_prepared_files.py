@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from json import loads
 from secrets import token_hex
 from time import time
@@ -10,7 +11,7 @@ import tornado.testing
 from motioneye import mediafiles
 from motioneye.handlers.picture import PictureHandler
 from motioneye.utils.authstate import generate_hmac_signature
-from tests.test_handlers import _FAKE_CAMERA_CONFIG, HandlerTestCase
+from tests.test_handlers import _FAKE_CAMERA_CONFIG, _FAKE_TARGET_DIR, HandlerTestCase
 
 _ALLOWED = {**_FAKE_CAMERA_CONFIG, 'movie_codec': 'mp4:h264'}
 _ADMIN_ONLY = {**_ALLOWED, '@id': 2, '@admin_only': True, 'camera_name': 'private'}
@@ -57,6 +58,8 @@ class PreparedFilesPerCameraTest(HandlerTestCase):
         ]
         for p in self._camera_patches:
             p.start()
+        # the group the zips are made of
+        os.makedirs(os.path.join(_FAKE_TARGET_DIR, 'g'), exist_ok=True)
 
     def tearDown(self):
         for p in reversed(self._camera_patches):
