@@ -18,7 +18,7 @@
 
 | branch | fixes | note |
 |---|---|---|
-| fix/disk-by-id-names | — (promised in #3565) | **held by the user ("まだ出さない")**; rebased 2026-12-17 onto 7aed373d (fb1f2e33), 883 passed |
+| fix/disk-by-id-names | — (promised in #3565) | **held by the user ("まだ出さない")**; rebased 2026-12-17 onto 388a7c34 (907dd914; dev change was translations + version only, not tested locally) |
 
 ## Ideas, not started
 
