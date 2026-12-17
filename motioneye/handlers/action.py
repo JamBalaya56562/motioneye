@@ -90,6 +90,9 @@ class ActionHandler(BaseHandler):
                 f'executing {action} action for camera with id {camera_id}: "{command}"'
             )
             self.run_command_bg(command)
+            # answered as soon as the command has started: it may run for long,
+            # its exit status is only logged
+            self.finish_json()
 
     def run_command_bg(self, command) -> None:
         self.p = subprocess.Popen(
@@ -120,7 +123,6 @@ class ActionHandler(BaseHandler):
                 for line in lines:
                     logging.debug(f'{command}: {line}')
 
-            self.finish_json({'status': exit_status})
             return
 
         self.io_loop.call_later(0.1, self.check_command)

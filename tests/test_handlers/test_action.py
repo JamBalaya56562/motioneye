@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import unittest
 from io import BytesIO
 from json import loads
@@ -310,6 +311,40 @@ class AdminOnlyActionTest(_LocalActionCase):
 
                 self.assertEqual(200, response.code)
                 self.assertEqual(self.motion_url(path), self.requested_url())
+
+
+class CustomActionTest(_LocalActionCase):
+    """A custom action answers as soon as its command has started; how the
+    command ends is only logged."""
+
+    def run_lock(self, command):
+        with (
+            patch(
+                'motioneye.config.get_action_commands', return_value={'lock': command}
+            ),
+            self.assertLogs(level='DEBUG') as logs,
+        ):
+            response = self.post('lock')
+            # let the command end, and the handler see it ending
+            self.io_loop.run_sync(lambda: asyncio.sleep(0.5))
+
+        return response, logs
+
+    def test_the_answer_is_an_empty_object(self):
+        response, _ = self.run_lock('/bin/true')
+
+        self.assertEqual(200, response.code)
+        self.assertEqual('application/json', response.headers['Content-Type'])
+        self.assertEqual({}, loads(response.body))
+
+    def test_a_failed_command_is_logged_without_an_error_of_its_own(self):
+        response, logs = self.run_lock('/bin/false')
+
+        self.assertEqual({}, loads(response.body))
+        self.assertIn(
+            'false: command has finished with non-zero exit status: 1', logs.output[-1]
+        )
+        self.assertEqual([], [r for r in logs.records if r.levelname == 'ERROR'])
 
 
 class RemoteActionTest(_PostsActions, RemoteCameraTestCase):
