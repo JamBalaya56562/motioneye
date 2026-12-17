@@ -1336,6 +1336,9 @@ def del_media_content(camera_config: dict, path: str, media_type: str = 'media')
 def del_media_group(camera_config: dict, group: str, media_type: str):
     target_dir: str = camera_config['target_dir']
     utils.validate_paths(group, target_dir=target_dir)
+    if group == 'ungrouped':  # as a hub asks for it, see _list_media_files()
+        group = ''
+
     full_path: str = os.path.join(target_dir, group)
 
     if media_type == 'picture':
