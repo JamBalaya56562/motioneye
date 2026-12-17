@@ -1,10 +1,11 @@
+import os
 from json import loads
 from unittest.mock import AsyncMock, patch
 
 import tornado.testing
 
 from motioneye.handlers.picture import PictureHandler
-from tests.test_handlers import HandlerTestCase
+from tests.test_handlers import _FAKE_TARGET_DIR, HandlerTestCase
 
 NAVIGATION = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
 TIMELAPSE = '/picture/1/timelapse/group/?interval=60&framerate=20'
@@ -29,6 +30,8 @@ class PreparePictureHandlerTest(HandlerTestCase):
         _, self.make_timelapse, self.make_zip = (p.start() for p in patches)
         for p in patches:
             self.addCleanup(p.stop)
+        # the group the zip is made of
+        os.makedirs(os.path.join(_FAKE_TARGET_DIR, 'group'), exist_ok=True)
 
     def _fetch(self, path, accept, **headers):
         return self.fetch(

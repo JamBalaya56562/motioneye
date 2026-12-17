@@ -1651,7 +1651,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Without `key`: the key of the prepared archive. With `key`: the archive.",
+            "description": "Without `key`: the key of the prepared archive, or `error` saying why there is none, such as `no such group`. With `key`: the archive.",
             "content": {
               "application/json": {
                 "schema": {
