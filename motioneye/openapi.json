@@ -2196,7 +2196,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A built-in action answers once it is done, with `error` saying why when it failed. A custom action answers as soon as its command has started, with an empty body; the command's exit status is only logged.",
+            "description": "A built-in action answers once it is done, with `error` saying why when it failed. A custom action answers as soon as its command has started, with an empty object; the command's exit status is only logged.",
             "content": {
               "application/json": {
                 "schema": {
