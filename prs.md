@@ -4,7 +4,11 @@
 
 ## Open PRs
 
-None. #3591, #3592, #3593, #3596 and #3598 merged 2026-12-17 (MichaIng); their branches are deleted.
+#3591, #3592, #3593, #3596 and #3598 merged 2026-12-17 (MichaIng); their branches are deleted.
+
+| PR | branch | fixes | state | note |
+|---|---|---|---|---|
+| #3604 | refactor/webhook-method | - (follow-up to #3591) | open | MichaIng's #3591 remark: method read as verb (POST/PUT) + body letter via re.fullmatch, no POST renaming; new test_every_method (9 methods) passes on old and new webhook.py; 881 passed; enhancement, Python, v0.45.0 |
 
 ## Prepared, not submitted
 
@@ -14,7 +18,6 @@ None. #3591, #3592, #3593, #3596 and #3598 merged 2026-12-17 (MichaIng); their b
 
 ## Ideas, not started
 
-- MichaIng on #3591 approval (2026-12-17): "slightly unclean" that the PUT variants are rewritten to the POST names (webhook.py); a cleanup could split the method into verb + body kind. Not requested; user decides.
 - MichaIng on #3592 approval (2026-12-17): not a fan of the hand-kept OPTIONS list in handlers/settings.py, accepts it for security ("fine for now"). Not requested; user decides.
 - #883 still images outside the working schedule: set `snapshot_interval` at runtime via Motion `config/set` from wsswitch (Motion 4.7.1 snaps while paused, checked in `mlp_snapshot`); after #3584 (same file).
 - Run the email/Telegram senders from the server instead of `on_event_start` (#2543 rest, MichaIng on #3544).
