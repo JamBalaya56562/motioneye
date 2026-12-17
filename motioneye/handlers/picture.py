@@ -38,7 +38,7 @@ from motioneye import (
     settings,
     utils,
 )
-from motioneye.handlers.base import BaseHandler
+from motioneye.handlers.base import NOT_FOR_THIS_CAMERA, BaseHandler
 
 _ZIP_TYPES = {'application/zip': 'zip'}
 _MOVIE_TYPES = {v: k for k, v in mediafiles.MOVIE_EXT_TYPE_MAPPING.items()}
@@ -294,7 +294,7 @@ class PictureHandler(BaseHandler):
             return
 
         # assuming simple mjpeg camera
-        raise HTTPError(400, 'unknown operation')
+        raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
     @BaseHandler.auth()
     @BaseHandler.peer_allowed()
@@ -340,7 +340,7 @@ class PictureHandler(BaseHandler):
             return
 
         # assuming simple mjpeg camera
-        raise HTTPError(400, 'unknown operation')
+        raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
     async def frame(self, camera_id) -> None:
         self.set_header('Cache-Control', 'private, no-store, must-revalidate')
@@ -451,7 +451,7 @@ class PictureHandler(BaseHandler):
             return
 
         # assuming simple mjpeg camera
-        raise HTTPError(400, 'unknown operation')
+        raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
     @BaseHandler.auth()
     @BaseHandler.peer_allowed()
@@ -479,7 +479,7 @@ class PictureHandler(BaseHandler):
             content = resp.result
 
         else:  # assuming simple mjpeg camera
-            raise HTTPError(400, 'unknown operation')
+            raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
         if content:
             self.set_header('Content-Type', 'image/jpeg')
@@ -527,7 +527,7 @@ class PictureHandler(BaseHandler):
             self.finish_json()
 
         else:  # assuming simple mjpeg camera
-            raise HTTPError(400, 'unknown operation')
+            raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
     @BaseHandler.auth()
     @BaseHandler.peer_allowed()
@@ -579,7 +579,7 @@ class PictureHandler(BaseHandler):
                 return
 
             # assuming simple mjpeg camera
-            raise HTTPError(400, 'unknown operation')
+            raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
         # prepare
         self.refuse_navigation()
@@ -621,7 +621,7 @@ class PictureHandler(BaseHandler):
             return
 
         # assuming simple mjpeg camera
-        raise HTTPError(400, 'unknown operation')
+        raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
     @BaseHandler.auth()
     @BaseHandler.peer_allowed()
@@ -681,7 +681,7 @@ class PictureHandler(BaseHandler):
                 return
 
             # assuming simple mjpeg camera
-            raise HTTPError(400, 'unknown operation')
+            raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
         if check:
             logging.debug(
@@ -719,7 +719,7 @@ class PictureHandler(BaseHandler):
                 return
 
             # assuming simple mjpeg camera
-            raise HTTPError(400, 'unknown operation')
+            raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
         # start timelapse
         self.refuse_navigation()
@@ -787,7 +787,7 @@ class PictureHandler(BaseHandler):
             return
 
         # assuming simple mjpeg camera
-        raise HTTPError(400, 'unknown operation')
+        raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
     @BaseHandler.auth(admin=True)
     @BaseHandler.peer_allowed()
@@ -822,7 +822,7 @@ class PictureHandler(BaseHandler):
             self.finish_json()
 
         else:  # assuming simple mjpeg camera
-            raise HTTPError(400, 'unknown operation')
+            raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
     def try_finish(self, content) -> None:
         try:
