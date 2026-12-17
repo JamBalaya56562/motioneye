@@ -25,7 +25,7 @@ from pathlib import Path
 from tornado.web import HTTPError
 
 from motioneye import config, mediafiles, remote, settings, utils
-from motioneye.handlers.base import BaseHandler
+from motioneye.handlers.base import NOT_FOR_THIS_CAMERA, BaseHandler
 
 __all__ = ('MovieHandler',)
 
@@ -155,7 +155,7 @@ class MovieHandler(BaseHandler):
             return
 
         # assuming simple mjpeg camera
-        raise HTTPError(400, 'unknown operation')
+        raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
     @BaseHandler.auth()
     @BaseHandler.peer_allowed()
@@ -183,7 +183,7 @@ class MovieHandler(BaseHandler):
             content = resp.result
 
         else:  # assuming simple mjpeg camera
-            raise HTTPError(400, 'unknown operation')
+            raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
         if content:
             self.set_header('Content-Type', 'image/jpeg')
@@ -231,7 +231,7 @@ class MovieHandler(BaseHandler):
             self.finish_json()
 
         else:  # assuming simple mjpeg camera
-            raise HTTPError(400, 'unknown operation')
+            raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
     @BaseHandler.auth(admin=True)
     @BaseHandler.peer_allowed()
@@ -266,4 +266,4 @@ class MovieHandler(BaseHandler):
             self.finish_json()
 
         else:  # assuming simple mjpeg camera
-            raise HTTPError(400, 'unknown operation')
+            raise HTTPError(400, NOT_FOR_THIS_CAMERA)
