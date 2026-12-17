@@ -1745,7 +1745,8 @@
                       "description": "From 0 to 1 while the movie is being made. -1 once it has stopped: ready when `key` comes with it, failed when it does not."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Why the movie could not be made."
                     }
                   }
                 }
@@ -1782,7 +1783,7 @@
             }
           }
         },
-        "description": "Start it with `interval` and `framerate`. That answer is `{\"progress\": -1}`, before the movie exists, so ignore it and poll with `check=true` while `progress` is between 0 and 1. At `-1` it has stopped: with a `key`, download the movie with it; without one, making it failed, or the group has no pictures.\n\nThe request that starts it is refused with `403` when opened as a link: a browser navigation, a request from another site, or one that accepts `text/html`.\n\nOpen to both users.",
+        "description": "Start it with `interval` and `framerate`. That answer is `{\"progress\": -1}`, before the movie exists, so ignore it and poll with `check=true` while `progress` is between 0 and 1. At `-1` it has stopped: with a `key`, download the movie with it; without one, making it failed, and `error` says why, such as a group with no pictures.\n\nThe request that starts it is refused with `403` when opened as a link: a browser navigation, a request from another site, or one that accepts `text/html`.\n\nOpen to both users.",
         "parameters": [
           {
             "name": "camera_id",

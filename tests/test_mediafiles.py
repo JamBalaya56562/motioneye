@@ -19,6 +19,7 @@ import asyncio
 import multiprocessing
 import os
 import struct
+import subprocess
 import unittest
 import weakref
 from datetime import datetime
@@ -792,6 +793,7 @@ class TestTimelapseMovie(AsyncTestCase):
             mediafiles,
             _timelapse_process=None,
             _timelapse_data=None,
+            _timelapse_error=None,
             _timelapse_camera_id=None,
         )
         state.start()
@@ -825,11 +827,80 @@ class TestTimelapseMovie(AsyncTestCase):
                     break
 
         self.assertEqual(
-            {'progress': -1, 'data': None}, mediafiles.check_timelapse_movie()
+            {
+                'progress': -1,
+                'data': None,
+                'error': 'failed to make the timelapse movie: '
+                'failed to start ffmpeg: ffmpeg',
+            },
+            mediafiles.check_timelapse_movie(),
         )
         # the movie is made under a name that cannot be guessed
         movie = os.path.basename(ffmpeg.call_args.args[0][-1])
         self.assertRegex(movie, r'^\.[0-9a-f]{32}\.')
+
+    async def _wait_for_the_end(self):
+        for _ in range(100):
+            await asyncio.sleep(0.1)
+            if mediafiles.check_timelapse_movie()['progress'] == -1:
+                return
+
+    @gen_test(timeout=30)
+    async def test_a_group_without_pictures_tells_why(self):
+        os.mkdir(os.path.join(self.target_dir, 'empty'))
+
+        mediafiles.make_timelapse_movie(self._camera_config(1), 20, 10, 'empty')
+        await self._wait_for_the_end()
+
+        self.assertEqual(
+            'failed to make the timelapse movie: no pictures to make a movie of',
+            mediafiles.check_timelapse_movie(1)['error'],
+        )
+
+    @gen_test(timeout=30)
+    async def test_a_failing_ffmpeg_tells_why(self):
+        group = os.path.join(self.target_dir, '2024-01-01')
+        os.mkdir(group)
+        Path(group, '0.jpg').touch()
+        popen = subprocess.Popen
+
+        def failing_ffmpeg(cmd, **kwargs):
+            return popen(['sh', '-c', 'cat > /dev/null; exit 1'], **kwargs)
+
+        with (
+            patch.object(mediafiles.subprocess, 'Popen', side_effect=failing_ffmpeg),
+            self.assertLogs(level='ERROR'),
+        ):
+            mediafiles.make_timelapse_movie(
+                self._camera_config(1), 20, 10, '2024-01-01'
+            )
+            await self._wait_for_the_end()
+
+        self.assertEqual(
+            {
+                'progress': -1,
+                'data': None,
+                'error': 'failed to make the timelapse movie: '
+                'ffmpeg failed (exit code 1)',
+            },
+            mediafiles.check_timelapse_movie(1),
+        )
+
+    def test_a_new_timelapse_forgets_why_the_last_one_failed(self):
+        mediafiles._timelapse_camera_id = 1
+        mediafiles._timelapse_error = 'no pictures to make a movie of'
+        listing = MagicMock(spec=['start', 'is_alive', 'pid', 'progress'])
+        listing.is_alive.return_value = True
+
+        with (
+            patch.object(mediafiles.multiprocessing, 'Process', return_value=listing),
+            patch.object(mediafiles, 'IOLoop'),  # no polling after the first look
+        ):
+            mediafiles.make_timelapse_movie(self._camera_config(1), 20, 10, '')
+
+        self.assertEqual(
+            {'progress': 0, 'data': None}, mediafiles.check_timelapse_movie(1)
+        )
 
     def test_a_new_timelapse_drops_the_previous_movie_and_takes_the_slot(self):
         mediafiles._timelapse_camera_id = 2
@@ -879,6 +950,7 @@ class TestPreparedFilesPerCamera(AsyncTestCase):
             _prepared_files={},
             _timelapse_process=None,
             _timelapse_data=None,
+            _timelapse_error=None,
             _timelapse_camera_id=None,
         )
         state.start()
