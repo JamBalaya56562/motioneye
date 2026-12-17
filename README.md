@@ -49,12 +49,13 @@ PRs
 - Stale-for-years PRs may be taken over (credit + Supersedes); month-old ones not.
 
 
-## Current state (2026-12-04)
+## Current state (2026-12-18)
 
 - Upstream access: push + triage (removed overnight on 2026-12-03 after the notification flood, restored by MichaIng after the user's email).
 - 42 issues were set to Done by mistake on 2026-12-03 and stay so, as MichaIng asked (rows marked MISTAKE in `issues.tsv`).
+- MichaIng went through old feature/support issues on 2026-12-17 (closes and questions); rows updated, directions under Ideas in `prs.md`.
 - Open PRs, held branches, follow-ups: `prs.md`.
-- Issue statuses (public preview, 2026-11-23): see the Duplicate/Done rules above; only when closing.
+- `tools/build-issues-index.py` drops our duplicate closes that `involves:` does not find; keep those rows from the previous file when refreshing.
 
 ## Files
 

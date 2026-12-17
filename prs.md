@@ -27,5 +27,6 @@
 - Run the email/Telegram senders from the server instead of `on_event_start` (#2543 rest, MichaIng on #3544).
 - Restrict "Run a Command" to one executable with literal arguments (MichaIng on #3544).
 - API error answers found on #3524/#3525 reviews (2026-11-06; details in `archive/README-2026-11.md`, Follow-up ideas). Submitted 2026-12-17: timelapse args (#3605), unknown camera rem/test (#3606), Test Email smtp_tls (#3607). Still open: `config/add` without required fields (500), missing media file (500 / empty 200), `test` with missing upload/network-share settings (500), custom action answer, `delete_all/ungrouped` error, timelapse failure not reported, mjpeg "unknown operation". Legacy-hash login: #3608.
+- Directions MichaIng gave on feature issues (2026-12-17), none started: #2400 camera-lost notifications aligned with motion start/end (command, webhook, Telegram, email); #3093 snapshot timer via Motion action API during an event; #2775 source strings from Esperanto to English; #2976 dummy camera as a local FFmpeg RTSP stream; #3323 zipped download button. #2826 `?token=` is not wanted (no credentials in URLs).
 - Pi 5 + libcamerify: 320x240 gives a green band (cause not looked into).
 
