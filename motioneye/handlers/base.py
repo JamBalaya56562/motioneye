@@ -29,7 +29,17 @@ from motioneye import VERSION, apikeys, config, remote, template, utils
 from motioneye.settings import NORMAL_SESSION_EXPIRY_HOURS
 from motioneye.utils.authstate import verify_hmac_signature
 
-__all__ = ('BaseHandler', 'ManifestHandler', 'NotFoundHandler', 'StaticHandler')
+__all__ = (
+    'NOT_FOR_THIS_CAMERA',
+    'BaseHandler',
+    'ManifestHandler',
+    'NotFoundHandler',
+    'StaticHandler',
+)
+
+# the answer of a media request for a camera that has no media here: a simple MJPEG
+# camera is only streamed, without motion
+NOT_FOR_THIS_CAMERA = 'not available on this type of camera'
 
 # Session expiry: 24 hours
 _SESSION_EXPIRY_SECONDS: int = 86400

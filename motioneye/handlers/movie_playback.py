@@ -28,7 +28,7 @@ from time import time
 from tornado.web import HTTPError, StaticFileHandler
 
 from motioneye import config, mediafiles, remote, utils
-from motioneye.handlers.base import BaseHandler
+from motioneye.handlers.base import NOT_FOR_THIS_CAMERA, BaseHandler
 
 __all__ = ('MovieDownloadHandler', 'MoviePlaybackHandler')
 
@@ -125,7 +125,7 @@ class MoviePlaybackHandler(StaticFileHandler, BaseHandler):
             return
 
         # assuming simple mjpeg camera
-        raise HTTPError(400, 'unknown operation')
+        raise HTTPError(400, NOT_FOR_THIS_CAMERA)
 
     def on_finish(self) -> None:
         # delete any cached file older than an hour
