@@ -1,27 +1,21 @@
 # PRs and branches (2026-12-17)
 
-87 of our PRs merged so far; the full history is in GitHub (`gh pr list --author JamBalaya56562 --state all`) and `archive/pr-drafts.md`.
+92 of our PRs merged so far; the full history is in GitHub (`gh pr list --author JamBalaya56562 --state all`) and `archive/pr-drafts.md`.
 
 ## Open PRs
 
-| PR | branch | fixes | state | note |
-|---|---|---|---|---|
-| #3591 | enh/webhook-put | #852 | approved | PUT/PUTf/PUTj + POSTt/PUTt (query percent-decoded as text/plain body; added 2026-12-10 on MichaIng's suggestion); config.py method check extended; 790 passed; review by free-cup-holder-exe 2026-12-11 (space saved as + reached text body as +) fixed in 811b865 (unquote_plus) |
-| #3592 | enh/login-enable-reboot | #1290 | approved | reworked 2026-12-10 on MichaIng's comment: new admin-only GET /settings/ (all motioneye.conf options, listed explicitly, motion_control_authentication masked); GET /login/ unchanged; branch name kept (the PR head); review by free-cup-holder-exe 2026-12-11 fixed in 506e1d1 (libcamera_v4l2 listed, switches as booleans); 796 passed |
-| #3593 | enh/rtsps | #2914 | approved | rtsps:// test over TLS, port 322, Verify certificate switch as #3590; 791 passed; real server + fake RTSPS camera; rebased 2026-12-12 onto #3594 (name "Cam RTSPS Camera", prefix form); Pi 5 + CM3 over real RTSPS 2026-12-12 (PR body table); review by free-cup-holder-exe 2026-12-11 (dialog checked; asked for the TLS reason in the dialog) fixed in 24589f8 |
-| #3596 | enh/invert-mask | #926 | approved | Invert Mask button on its own row below Clear Mask with own help (Marijn0 review 2026-12-12; was side by side), privacy Clear Mask now uses the motion mask msgids (translated); new English string; Playwright in Docker (motion 4.7.0): shown only while editing, every cell flipped, twice = same, Apply writes inverted mask_1.pgm; screenshot as GitHub attachment; 787 passed |
-| #3598 | fix/remote-default-port | - | approved | pretty_camera_url leaves out only the scheme's default port (http://nas:443 kept); found in #3597 review; Edit credentials prefill would save no port; 2 tests fail with dev's remote.py; 789 passed; labels bug, Python |
-
-All five: milestone v0.45.0, assignee set.
+None. #3591, #3592, #3593, #3596 and #3598 merged 2026-12-17 (MichaIng); their branches are deleted.
 
 ## Prepared, not submitted
 
 | branch | fixes | note |
 |---|---|---|
-| fix/disk-by-id-names | — (promised in #3565) | **held by the user ("まだ出さない")** |
+| fix/disk-by-id-names | — (promised in #3565) | **held by the user ("まだ出さない")**; rebased 2026-12-17 onto 7aed373d (fb1f2e33), 883 passed |
 
 ## Ideas, not started
 
+- MichaIng on #3591 approval (2026-12-17): "slightly unclean" that the PUT variants are rewritten to the POST names (webhook.py); a cleanup could split the method into verb + body kind. Not requested; user decides.
+- MichaIng on #3592 approval (2026-12-17): not a fan of the hand-kept OPTIONS list in handlers/settings.py, accepts it for security ("fine for now"). Not requested; user decides.
 - #883 still images outside the working schedule: set `snapshot_interval` at runtime via Motion `config/set` from wsswitch (Motion 4.7.1 snaps while paused, checked in `mlp_snapshot`); after #3584 (same file).
 - Run the email/Telegram senders from the server instead of `on_event_start` (#2543 rest, MichaIng on #3544).
 - Restrict "Run a Command" to one executable with literal arguments (MichaIng on #3544).
