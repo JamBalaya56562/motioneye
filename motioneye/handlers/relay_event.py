@@ -22,6 +22,7 @@ import os
 
 from motioneye import (
     config,
+    eventsnapshots,
     mediafiles,
     motionctl,
     sendtelegram,
@@ -97,8 +98,13 @@ class RelayEventHandler(BaseHandler):
 
             motionctl.set_motion_detected(camera_id, True)
 
+            interval = camera_config.get('@event_snapshot_interval')
+            if interval and camera_config.get('snapshot_filename'):
+                eventsnapshots.start(camera_id, interval)
+
         elif event == 'stop':
             motionctl.set_motion_detected(camera_id, False)
+            eventsnapshots.stop(camera_id)
 
         elif event == 'movie_end':
             # generate preview (thumbnail)

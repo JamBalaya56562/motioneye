@@ -737,6 +737,7 @@
                                 <select class="styled still-images camera-config" id="captureModeSelect">
                                     <option value="motion-triggered">{{ _("Moviĝa deĉenigo") }}</option>
                                     <option value="motion-triggered-one">{{ _("Moviĝa deĉenigo (Unu bildo)") }}</option>
+                                    <option value="motion-triggered-interval">{{ _("Motion Triggered (Interval)") }}</option>
                                     <option value="interval-snapshots">{{ _("Intertempe") }}</option>
                                     <option value="all-frames">{{ _("Ĉiuj bildoj") }}</option>
                                     <option value="manual">{{ _("Mane") }}</option>
@@ -744,6 +745,7 @@
                             </td>
                             <td><span class="help-mark" title="{{ _("Difinas la kapta reĝimon:") }}
       {{ _("Moviĝa deĉenigo = bildo kaptita ĉiufoje kiam moviĝo estas detektita,") }}
+      {{ _("Motion Triggered (Interval) = a picture taken every x milliseconds while motion is detected,") }}
       {{ _("Intertempe = bildo kaptita ĉiun x sekundojn,") }}
       {{ _("Ĉiuj bildoj = konservas ĉiun kadron en bildodosiero,") }}
       {{ _("Mane = mana kapto kun dediĉita butono.") }}">?</span></td>
@@ -752,6 +754,11 @@
                             <td class="settings-item-label"><span class="settings-item-label">{{ _("Interkapto-Intervalo") }}</span></td>
                             <td class="settings-item-value"><input type="text" class="styled number still-images camera-config" id="snapshotIntervalEntry"><span class="settings-item-unit">{{ _("sekundoj") }}</span></td>
                             <td><span class="help-mark" title="{{ _("agordas la intervalon (en sekundoj) por la kaptiloj") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item" min="100" max="86400000" required="true" depends="captureMode=motion-triggered-interval">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Interkapto-Intervalo") }}</span></td>
+                            <td class="settings-item-value"><input type="text" class="styled number still-images camera-config" id="eventSnapshotIntervalEntry"><span class="settings-item-unit">{{ _("milliseconds") }}</span></td>
+                            <td><span class="help-mark" title="{{ _("sets the interval (in milliseconds) of the pictures taken while motion is detected") }}">?</span></td>
                         </tr>
                         <tr class="settings-item">
                             <td class="settings-item-label"><span class="settings-item-label">{{ _("Konservi bildojn") }}</span></td>

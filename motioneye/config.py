@@ -1278,6 +1278,7 @@ def motion_camera_ui_to_dict(ui: dict, prev_config: dict | None = None) -> dict:
         # still images
         'picture_output': False,
         'snapshot_interval': 0,
+        '@event_snapshot_interval': 0,
         'picture_filename': '',
         'snapshot_filename': '',
         'picture_quality': max(1, int(ui['image_quality'])),
@@ -1533,6 +1534,13 @@ def motion_camera_ui_to_dict(ui: dict, prev_config: dict | None = None) -> dict:
 
         elif capture_mode == 'interval-snapshots':
             data['snapshot_interval'] = int(ui['snapshot_interval'])
+
+        elif capture_mode == 'motion-triggered-interval':
+            # motion has no interval of its own during an event, so motionEye
+            # asks it for a snapshot at each interval, see eventsnapshots (#3093)
+            data['@event_snapshot_interval'] = int(
+                input_or_stored(ui, 'event_snapshot_interval', prev_config, 1000)
+            )
 
         elif capture_mode == 'all-frames':
             data['picture_output'] = True
@@ -1944,6 +1952,7 @@ def motion_camera_dict_to_ui(data: dict) -> dict:
         'image_file_name': '%Y-%m-%d/%H-%M-%S',
         'image_quality': data['picture_quality'],
         'snapshot_interval': 0,
+        'event_snapshot_interval': data['@event_snapshot_interval'] or 1000,
         'preserve_pictures': data['@preserve_pictures'],
         'manual_snapshots': data['@manual_snapshots'],
         # movies
@@ -2199,6 +2208,11 @@ def motion_camera_dict_to_ui(data: dict) -> dict:
 
         if picture_filename:
             ui['image_file_name'] = picture_filename
+
+    elif data['@event_snapshot_interval']:
+        ui['capture_mode'] = 'motion-triggered-interval'
+        if snapshot_filename:
+            ui['image_file_name'] = snapshot_filename
 
     else:  # assuming manual
         ui['capture_mode'] = 'manual'
@@ -2877,6 +2891,7 @@ def _set_default_motion_camera(camera_id: int, data: dict) -> None:
     data.setdefault('event_gap', 30)
 
     data.setdefault('snapshot_interval', 0)
+    data.setdefault('@event_snapshot_interval', 0)
     data.setdefault('snapshot_filename', '')
     data.setdefault('picture_quality', 85)
     data.setdefault('@preserve_pictures', 0)
