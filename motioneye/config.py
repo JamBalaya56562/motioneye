@@ -114,6 +114,8 @@ _USED_MOTION_OPTIONS = {
     'netcam_userpass',
     'noise_level',
     'noise_tune',
+    'on_camera_found',
+    'on_camera_lost',
     'on_event_end',
     'on_event_start',
     'on_movie_end',
@@ -1148,6 +1150,36 @@ def input_required(ui, key):
     return value
 
 
+_CAMERA_EVENTS = ('lost', 'found')
+
+
+def _camera_event_to_ui(data: dict, event: str, ui: dict) -> None:
+    option = f'on_camera_{event}'
+    web_hook = f'web_hook_{event}_notifications'
+    commands = []
+    for e in utils.split_semicolon(data.get(option) or ''):
+        if not e:
+            continue
+
+        if ' webhook ' in e and _parsable(e, option, data['@id']):
+            e = split(e)
+
+            if len(e) < 3:
+                continue
+
+            ui[f'{web_hook}_enabled'] = True
+            ui[f'{web_hook}_http_method'] = e[-2]
+            ui[f'{web_hook}_url'] = _webhook_url_from_motion(e[-1])
+            ui[f'{web_hook}_verify'] = '--no-verify' not in e[:-2]
+
+        else:  # custom command, also one set as an extra motion option before
+            commands.append(e)
+
+    if commands:
+        ui[f'command_{event}_notifications_enabled'] = True
+        ui[f'command_{event}_notifications_exec'] = '; '.join(commands)
+
+
 def _hook_verified(prev_config: dict, option: str) -> bool:
     # what the stored hook line says, for a client that does not send the key
     return '--no-verify' not in str(prev_config.get(option, ''))
@@ -1776,6 +1808,60 @@ def motion_camera_ui_to_dict(ui: dict, prev_config: dict | None = None) -> dict:
 
     data['on_event_end'] = '; '.join(on_event_end)
 
+    # camera lost and found again (#2400)
+    def camera_event_commands(event: str) -> str:
+        # what motion runs when it loses the camera or finds it again: a web hook
+        # and commands, like at the end of a motion event
+        option = f'on_camera_{event}'
+        web_hook = f'web_hook_{event}_notifications'
+        command = f'command_{event}_notifications'
+        if f'{web_hook}_enabled' not in ui:
+            # a client without these settings, like a hub running 0.44
+            return prev_config.get(option, '')
+
+        commands = []
+        if ui[f'{web_hook}_enabled']:
+            url = sub(
+                r'\s',
+                '+',
+                input_sanity_check(
+                    webHookUrlValidRegExp,
+                    ui[f'{web_hook}_url'],
+                    f'{web_hook}_url',
+                    webHookUrlFailMessage,
+                ),
+            )
+            verify = utils.verify_setting(
+                ui.get(f'{web_hook}_verify', _hook_verified(prev_config, option))
+            )
+            commands.append(
+                "{script}{flag} '{method}' '{url}'".format(
+                    script=meyectl.find_command('webhook'),
+                    flag='' if verify else ' --no-verify',
+                    method=input_sanity_check(
+                        webHookHttpMethodValidRegExp,
+                        ui[f'{web_hook}_http_method'],
+                        f'{web_hook}_http_method',
+                        webHookHttpMethodFailMessage,
+                    ),
+                    url=_webhook_url_to_motion(url),
+                )
+            )
+
+        if ui[f'{command}_enabled']:
+            commands += utils.split_semicolon(ui[f'{command}_exec'])
+
+        return '; '.join(commands)
+
+    for event in _CAMERA_EVENTS:
+        option = f'on_camera_{event}'
+        commands = camera_event_commands(event)
+        if commands:
+            data[option] = commands
+
+        else:  # nothing to run: left out of the camera file
+            prev_config.pop(option, None)
+
     # movie end
     on_movie_end = [f"{meyectl.find_command('relayevent')} movie_end %t %f"]
 
@@ -1983,6 +2069,12 @@ def motion_camera_dict_to_ui(data: dict) -> dict:
         'web_hook_end_notifications_verify': True,
         'command_notifications_enabled': False,
         'command_end_notifications_enabled': False,
+        'web_hook_lost_notifications_enabled': False,
+        'web_hook_lost_notifications_verify': True,
+        'command_lost_notifications_enabled': False,
+        'web_hook_found_notifications_enabled': False,
+        'web_hook_found_notifications_verify': True,
+        'command_found_notifications_enabled': False,
         # working schedule
         'working_schedule': False,
         'working_schedule_type': 'during',
@@ -2327,6 +2419,10 @@ def motion_camera_dict_to_ui(data: dict) -> dict:
     if command_end_notifications:
         ui['command_end_notifications_enabled'] = True
         ui['command_end_notifications_exec'] = '; '.join(command_end_notifications)
+
+    # camera lost and found again
+    for event in _CAMERA_EVENTS:
+        _camera_event_to_ui(data, event, ui)
 
     # movie end
     on_movie_end = data.get('on_movie_end') or []

@@ -608,7 +608,7 @@ function initUI() {
 
         return true;
     });
-    makeCustomValidator($('#webHookStorageUrlEntry, #webHookNotificationsUrlEntry, #webHookEndNotificationsUrlEntry'), function (value) {
+    makeCustomValidator($('#webHookStorageUrlEntry, #webHookNotificationsUrlEntry, #webHookEndNotificationsUrlEntry, #webHookLostNotificationsUrlEntry, #webHookFoundNotificationsUrlEntry'), function (value) {
         if (!value.match(webHookUrlValidRegExp)) {
             return "use of semicolon (;) or single quote (') is not allowed in web hook URL";
         }
@@ -729,7 +729,7 @@ function initUI() {
     });
 
     /* the certificate rows also follow these, which their depends cannot express */
-    $('#uploadTlsSwitch, #uploadEndpointUrlEntry, #webHookNotificationsUrlEntry, #webHookEndNotificationsUrlEntry, #webHookStorageUrlEntry').on('change', updateConfigUI);
+    $('#uploadTlsSwitch, #uploadEndpointUrlEntry, #webHookNotificationsUrlEntry, #webHookEndNotificationsUrlEntry, #webHookLostNotificationsUrlEntry, #webHookFoundNotificationsUrlEntry, #webHookStorageUrlEntry').on('change', updateConfigUI);
 
     /* prefs change handlers */
     $('#layoutColumnsSlider').on('change', function () {
@@ -1699,7 +1699,7 @@ function updateConfigUI() {
     if (!uploadTls) {
         $('#uploadVerifySwitch').closest('tr.settings-item').each(markHideLogic);
     }
-    [['webHookNotifications', 'webHookNotifications'], ['webHookEndNotifications', 'webHookEndNotifications'], ['webHookStorage', 'webHookStorage']].forEach(function (pair) {
+    [['webHookNotifications', 'webHookNotifications'], ['webHookEndNotifications', 'webHookEndNotifications'], ['webHookLostNotifications', 'webHookLostNotifications'], ['webHookFoundNotifications', 'webHookFoundNotifications'], ['webHookStorage', 'webHookStorage']].forEach(function (pair) {
         if (!isHttps($('#' + pair[0] + 'UrlEntry').val())) {
             $('#' + pair[1] + 'VerifySwitch').closest('tr.settings-item').each(markHideLogic);
         }
@@ -2140,6 +2140,18 @@ function cameraUi2Dict() {
         'command_notifications_exec': $('#commandNotificationsEntry').val(),
         'command_end_notifications_enabled': $('#commandEndNotificationsEnabledSwitch')[0].checked,
         'command_end_notifications_exec': $('#commandEndNotificationsEntry').val(),
+        'web_hook_lost_notifications_enabled': $('#webHookLostNotificationsEnabledSwitch')[0].checked,
+        'web_hook_lost_notifications_url': $('#webHookLostNotificationsUrlEntry').val(),
+        'web_hook_lost_notifications_http_method': $('#webHookLostNotificationsHttpMethodSelect').val(),
+        'web_hook_lost_notifications_verify': $('#webHookLostNotificationsVerifySwitch')[0].checked,
+        'command_lost_notifications_enabled': $('#commandLostNotificationsEnabledSwitch')[0].checked,
+        'command_lost_notifications_exec': $('#commandLostNotificationsEntry').val(),
+        'web_hook_found_notifications_enabled': $('#webHookFoundNotificationsEnabledSwitch')[0].checked,
+        'web_hook_found_notifications_url': $('#webHookFoundNotificationsUrlEntry').val(),
+        'web_hook_found_notifications_http_method': $('#webHookFoundNotificationsHttpMethodSelect').val(),
+        'web_hook_found_notifications_verify': $('#webHookFoundNotificationsVerifySwitch')[0].checked,
+        'command_found_notifications_enabled': $('#commandFoundNotificationsEnabledSwitch')[0].checked,
+        'command_found_notifications_exec': $('#commandFoundNotificationsEntry').val(),
 
         /* working schedule */
         'working_schedule': $('#workingScheduleEnabledSwitch')[0].checked,
@@ -2519,6 +2531,18 @@ function dict2CameraUi(dict) {
     $('#commandNotificationsEntry').val(dict['command_notifications_exec']);
     $('#commandEndNotificationsEnabledSwitch')[0].checked = dict['command_end_notifications_enabled']; markHideIfNull('command_end_notifications_enabled', 'commandEndNotificationsEnabledSwitch');
     $('#commandEndNotificationsEntry').val(dict['command_end_notifications_exec']);
+    $('#webHookLostNotificationsEnabledSwitch')[0].checked = dict['web_hook_lost_notifications_enabled']; markHideIfNull('web_hook_lost_notifications_enabled', 'webHookLostNotificationsEnabledSwitch');
+    $('#webHookLostNotificationsUrlEntry').val(dict['web_hook_lost_notifications_url']);
+    $('#webHookLostNotificationsHttpMethodSelect').val(dict['web_hook_lost_notifications_http_method']);
+    $('#webHookLostNotificationsVerifySwitch')[0].checked = dict['web_hook_lost_notifications_verify'] !== false; markHideIfNull('web_hook_lost_notifications_verify', 'webHookLostNotificationsVerifySwitch');
+    $('#commandLostNotificationsEnabledSwitch')[0].checked = dict['command_lost_notifications_enabled']; markHideIfNull('command_lost_notifications_enabled', 'commandLostNotificationsEnabledSwitch');
+    $('#commandLostNotificationsEntry').val(dict['command_lost_notifications_exec']);
+    $('#webHookFoundNotificationsEnabledSwitch')[0].checked = dict['web_hook_found_notifications_enabled']; markHideIfNull('web_hook_found_notifications_enabled', 'webHookFoundNotificationsEnabledSwitch');
+    $('#webHookFoundNotificationsUrlEntry').val(dict['web_hook_found_notifications_url']);
+    $('#webHookFoundNotificationsHttpMethodSelect').val(dict['web_hook_found_notifications_http_method']);
+    $('#webHookFoundNotificationsVerifySwitch')[0].checked = dict['web_hook_found_notifications_verify'] !== false; markHideIfNull('web_hook_found_notifications_verify', 'webHookFoundNotificationsVerifySwitch');
+    $('#commandFoundNotificationsEnabledSwitch')[0].checked = dict['command_found_notifications_enabled']; markHideIfNull('command_found_notifications_enabled', 'commandFoundNotificationsEnabledSwitch');
+    $('#commandFoundNotificationsEntry').val(dict['command_found_notifications_exec']);
 
     /* working schedule */
     $('#workingScheduleEnabledSwitch')[0].checked = dict['working_schedule']; markHideIfNull('working_schedule', 'workingScheduleEnabledSwitch');
