@@ -145,9 +145,23 @@ _SENT_BY_0_44 = frozenset(
 # a hub forwards that to a remote camera without admin_only, which stays local
 _FORWARDED_BY_0_44 = _SENT_BY_0_44 - {'admin_only'}
 
+# what to run when motion loses the camera or has it back (#2400); shown only while on
+_CAMERA_EVENT_HOOKS = {
+    f'{kind}_{event}_notifications_{name}': value
+    for event in ('lost', 'found')
+    for kind, name, value in (
+        ('web_hook', 'enabled', True),
+        ('web_hook', 'url', f'https://example.com/{event}'),
+        ('web_hook', 'http_method', 'POSTj'),
+        ('web_hook', 'verify', False),
+        ('command', 'enabled', True),
+        ('command', 'exec', f'echo {event} %t'),
+    )
+}
 # every camera setting such a hub does not forward, each away from its default; a setting
 # added later belongs here too, so that the tests below check it is kept
 _NOT_FORWARDED = {
+    **_CAMERA_EVENT_HOOKS,
     'admin_only': True,
     'upload_tls': True,
     'upload_verify': False,
@@ -245,7 +259,8 @@ class OlderClientTest(_ConfigCase):
 
     def test_every_setting_a_0_44_hub_does_not_forward_is_listed(self):
         self._write(1, self.camera)
-        self._post({**self._get(), **_UI})  # notification settings show only while on
+        # notification settings show only while on
+        self._post({**self._get(), **_UI, **_CAMERA_EVENT_HOOKS})
         ui = self._get()
 
         not_forwarded = set(ui) - _FORWARDED_BY_0_44 - _NOT_SETTINGS
