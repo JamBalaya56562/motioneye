@@ -3289,16 +3289,16 @@ function doTestNetworkShare() {
     });
 }
 
-function doDownloadZipped(cameraId, groupKey) {
+function doDownloadZipped(cameraId, groupKey, mediaType) {
     showModalDialog('<div class="modal-progress"></div>', null, null, true);
-    ajax('GET', basePath + 'picture/' + cameraId + '/zipped/' + groupKey + '/', null, function (data) {
+    ajax('GET', basePath + mediaType + '/' + cameraId + '/zipped/' + groupKey + '/', null, function (data) {
         if (data.error) {
             hideModalDialog(); /* progress */
             showErrorMessage(data.error);
         }
         else {
             hideModalDialog(); /* progress */
-            downloadFile('picture/' + cameraId + '/zipped/' + groupKey + '/?key=' + data.key);
+            downloadFile(mediaType + '/' + cameraId + '/zipped/' + groupKey + '/?key=' + data.key);
         }
     });
 }
@@ -4816,16 +4816,16 @@ function runMediaDialog(cameraId, mediaType) {
         });
     }
 
+    var zippedButton = $('<div class="media-dialog-button">'+i18n.gettext("Zipitaj")+'</div>');
+    buttonsDiv.append(zippedButton);
+
+    zippedButton.on('click', function () {
+        if (groupKey != null) {
+            doDownloadZipped(cameraId, groupKey, mediaType);
+        }
+    });
+
     if (mediaType == 'picture') {
-        var zippedButton = $('<div class="media-dialog-button">'+i18n.gettext("Zipitaj")+'</div>');
-        buttonsDiv.append(zippedButton);
-
-        zippedButton.on('click', function () {
-            if (groupKey != null) {
-                doDownloadZipped(cameraId, groupKey);
-            }
-        });
-
         var timelapseButton = $('<div class="media-dialog-button">'+i18n.gettext("Akselita video")+'</div>');
         buttonsDiv.append(timelapseButton);
 
