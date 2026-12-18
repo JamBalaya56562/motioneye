@@ -193,7 +193,7 @@
 872	closed:completed	-	2026-11-07	JamBalaya56562	-	question,legacy motionEye	2026-11-07	Closing as answered: as the comments confirm, this came from a pip cache left over from the old Ubuntu version	-external bug | stale pip cache, not a bug
 877	open	-	-	-	-	enhancement,docker	-	-	`mosquitto-clients` was added to the old Docker image by #1077 (2018), but the current `docker/Dockerfile` does not install it / `mosquitto-clients` in the Dock
 880	open	-	-	-	-	motion,feature	-	-	+motion | `netcam_high_url`, schedule for interval snapshots, `mask_file`, `lastsnap`-style link, detection pause via webcontrol (`motionctl.py:263`),
-883	open	-	-	-	-	motion,feature	-	-	KEEP OPEN (user 2026-12-03): implementable in motionEye (snapshot_interval via Motion config/set from wsswitch, after #3584); motioneyeos#284 is the older copy
+883	open	-	-	-	-	motion,feature	-	-	KEEP OPEN (user 2026-12-03); stocked as feat/snapshots-schedule 2026-12-18 (wsswitch takes the snapshots via action/snapshot; config/set is blocked by webcontrol_parms 0); motioneyeos#284 is the older copy
 884	open	-	-	-	-	feature	-	-	custom favicon | feature
 888	closed:completed	-	2026-11-07	JamBalaya56562	-	question,motion,motionEyeOS,Raspberry Pi,legacy motionEye	2026-11-07	Closing as answered: as found above, Motion serves the stream only to the device itself unless "Video Streamin	-troubleshooting, +question | answered: "Video Streaming" setting
 892	closed:not_planned	-	2026-11-09	JamBalaya56562	-	question,Raspberry Pi,legacy motionEye	2026-11-09	Sorry this got no answer. We have no comparison of the two boards to share. Raspberry Pi camera modules need t	not planned: board comparison question, 2018 | Raspberry Pi, legacy motionEye
