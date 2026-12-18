@@ -1540,6 +1540,9 @@ def motion_camera_ui_to_dict(ui: dict, prev_config: dict | None = None) -> dict:
 
         elif capture_mode == 'manual':
             data['picture_output'] = False
+            # the snapshot button is the only way to take pictures in this mode,
+            # so the UI hides the switch and it is always on (#1359)
+            data['@manual_snapshots'] = True
 
     if ui['movies']:
         data['movie_output'] = True

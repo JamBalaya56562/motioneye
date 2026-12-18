@@ -718,6 +718,33 @@ class TestContinuousRecordingPictures(unittest.TestCase):
         self.assertFalse(camera['emulate_motion'])
 
 
+class TestManualCaptureMode(unittest.TestCase):
+    # the manual capture mode takes pictures with the snapshot button only (#1359)
+    motion_post43 = True
+    setUp = TestVideoParamsSave.setUp
+    _get = TestVideoParamsSave._get
+    _save = TestVideoParamsSave._save
+
+    def _save_mode(self, capture_mode):
+        ui = self._get()
+        ui.update(still_images=True, capture_mode=capture_mode, manual_snapshots=False)
+        self._save(ui)
+        return self._get(), config.get_camera(1)
+
+    def test_manual_mode_turns_manual_snapshots_on(self):
+        ui, camera = self._save_mode('manual')
+
+        self.assertTrue(ui['manual_snapshots'])
+        self.assertTrue(camera['@manual_snapshots'])
+        self.assertTrue(config.get_action_commands(camera)['snapshot'])
+
+    def test_other_modes_keep_manual_snapshots_off(self):
+        ui, camera = self._save_mode('motion-triggered')
+
+        self.assertFalse(ui['manual_snapshots'])
+        self.assertNotIn('snapshot', config.get_action_commands(camera))
+
+
 class TestContinuousRecordingSchedule(unittest.TestCase):
     # continuous recording with a working schedule (#1630)
     motion_post43 = True
