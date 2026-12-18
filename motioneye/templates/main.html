@@ -772,7 +772,7 @@
                             <td class="settings-item-value"><input type="text" class="styled number still-images camera-config" id="picturesLifetimeEntry"><span class="settings-item-unit">days</span></td>
                             <td><span class="help-mark" title="{{ _("Difinas la nombron da tagoj post kiuj la bildoj estos forigitaj aŭtomate.") }}">?</span></td>
                         </tr>
-                        <tr class="settings-item">
+                        <tr class="settings-item" depends="captureMode!=manual">
                             <td class="settings-item-label"><span class="settings-item-label">{{ _("Ebligu manaj kaptoj") }}</span></td>
                             <td class="settings-item-value"><input type="checkbox" class="styled still-images camera-config" id="manualSnapshotsSwitch"></td>
                             <td><span class="help-mark" title="{{ _("Kiam ĉi tio estas enŝaltita, butono sur la kameraa kadro permesos al vi permane preni kaptojn.") }}">?</span></td>
