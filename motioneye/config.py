@@ -1278,6 +1278,7 @@ def motion_camera_ui_to_dict(ui: dict, prev_config: dict | None = None) -> dict:
         # still images
         'picture_output': False,
         'snapshot_interval': 0,
+        '@snapshot_interval': 0,
         'picture_filename': '',
         'snapshot_filename': '',
         'picture_quality': max(1, int(ui['image_quality'])),
@@ -1532,7 +1533,14 @@ def motion_camera_ui_to_dict(ui: dict, prev_config: dict | None = None) -> dict:
             data['picture_output'] = 'best'
 
         elif capture_mode == 'interval-snapshots':
-            data['snapshot_interval'] = int(ui['snapshot_interval'])
+            # motion takes them even while motion detection is paused, so with a
+            # working schedule they are taken during the schedule instead, see
+            # wsswitch (#883)
+            if ui['working_schedule'] and ui['motion_detection']:
+                data['@snapshot_interval'] = int(ui['snapshot_interval'])
+
+            else:
+                data['snapshot_interval'] = int(ui['snapshot_interval'])
 
         elif capture_mode == 'all-frames':
             data['picture_output'] = True
@@ -2174,7 +2182,7 @@ def motion_camera_dict_to_ui(data: dict) -> dict:
     emulate_motion = data['emulate_motion'] or bool(data.get('@emulate_motion'))
     picture_output = data['picture_output']
     picture_filename = data['picture_filename']
-    snapshot_interval = data['snapshot_interval']
+    snapshot_interval = data['snapshot_interval'] or data['@snapshot_interval']
     snapshot_filename = data['snapshot_filename']
 
     ui['still_images'] = bool(snapshot_filename) or bool(picture_filename)
@@ -2877,6 +2885,7 @@ def _set_default_motion_camera(camera_id: int, data: dict) -> None:
     data.setdefault('event_gap', 30)
 
     data.setdefault('snapshot_interval', 0)
+    data.setdefault('@snapshot_interval', 0)
     data.setdefault('snapshot_filename', '')
     data.setdefault('picture_quality', 85)
     data.setdefault('@preserve_pictures', 0)

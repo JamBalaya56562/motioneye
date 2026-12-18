@@ -773,6 +773,49 @@ class TestContinuousRecordingSchedule(unittest.TestCase):
         self.assertEqual('continuous', ui['recording_mode'])
 
 
+class TestIntervalSnapshotsSchedule(unittest.TestCase):
+    # interval snapshots with a working schedule, taken by wsswitch (#883)
+    motion_post43 = True
+    setUp = TestVideoParamsSave.setUp
+    _get = TestVideoParamsSave._get
+    _save = TestVideoParamsSave._save
+    _save_schedule = TestContinuousRecordingSchedule._save_continuous
+
+    def _save_snapshots(self, **kwargs):
+        return self._save_schedule(
+            'interval-snapshots', snapshot_interval=60, movies=False, **kwargs
+        )
+
+    def test_motion_does_not_take_them_with_a_working_schedule(self):
+        ui, camera = self._save_snapshots()
+
+        self.assertEqual(0, camera['snapshot_interval'])
+        self.assertEqual(60, camera['@snapshot_interval'])
+        self.assertEqual('interval-snapshots', ui['capture_mode'])
+        self.assertEqual(60, ui['snapshot_interval'])
+
+    def test_motion_takes_them_without_a_working_schedule(self):
+        ui, camera = self._save_snapshots(working_schedule=False)
+
+        self.assertEqual(60, camera['snapshot_interval'])
+        self.assertEqual(0, camera['@snapshot_interval'])
+        self.assertEqual(60, ui['snapshot_interval'])
+
+    def test_motion_takes_them_with_motion_detection_off(self):
+        # the working schedule only applies while motion detection is on
+        _, camera = self._save_snapshots(motion_detection=False)
+
+        self.assertEqual(60, camera['snapshot_interval'])
+        self.assertEqual(0, camera['@snapshot_interval'])
+
+    def test_another_capture_mode_drops_the_interval(self):
+        self._save_snapshots()
+        ui, camera = self._save_schedule('manual', movies=False)
+
+        self.assertEqual(0, camera['@snapshot_interval'])
+        self.assertEqual('manual', ui['capture_mode'])
+
+
 class TestDefaultMotion(unittest.TestCase):
     def test_control_interface_cannot_change_parameters_by_default(self):
         data = {}
