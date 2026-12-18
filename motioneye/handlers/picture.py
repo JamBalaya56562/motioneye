@@ -89,6 +89,10 @@ __all__ = ('PictureHandler',)
 
 
 class PictureHandler(BaseHandler):
+    def initialize(self, media_type: str = 'picture') -> None:
+        # what a zip is made of: the movies of a group are zipped here too, by their route
+        self.media_type = media_type
+
     def compute_etag(self) -> None:
         return None
 
@@ -539,7 +543,7 @@ class PictureHandler(BaseHandler):
 
         if key:
             logging.debug(
-                f'serving zip file for group "{group}" of camera {camera_id} with key {key}'
+                f'serving {self.media_type} zip file for group "{group}" of camera {camera_id} with key {key}'
             )
 
             if utils.is_local_motion_camera(camera_config):
@@ -561,7 +565,7 @@ class PictureHandler(BaseHandler):
 
             if utils.is_remote_camera(camera_config):
                 resp = await remote.get_zipped_content(
-                    camera_config, media_type='picture', key=key, group=group
+                    camera_config, media_type=self.media_type, key=key, group=group
                 )
                 error = resp.error or _remote_download_error(resp.result, _ZIP_TYPES)
                 if error:
@@ -586,11 +590,13 @@ class PictureHandler(BaseHandler):
         # prepare
         self.refuse_navigation()
 
-        logging.debug(f'preparing zip file for group "{group}" of camera {camera_id}')
+        logging.debug(
+            f'preparing {self.media_type} zip file for group "{group}" of camera {camera_id}'
+        )
 
         if utils.is_local_motion_camera(camera_config):
             data = await mediafiles.get_zipped_content(
-                camera_config, media_type='picture', group=group
+                camera_config, media_type=self.media_type, group=group
             )
             if data is None:
                 self.finish_json({'error': 'failed to create zip file'})
@@ -609,7 +615,7 @@ class PictureHandler(BaseHandler):
 
         if utils.is_remote_camera(camera_config):
             resp = await remote.make_zipped_content(
-                camera_config, media_type='picture', group=group
+                camera_config, media_type=self.media_type, group=group
             )
             if resp.error:
                 self.finish_json(

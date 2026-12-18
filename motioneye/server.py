@@ -209,6 +209,12 @@ handler_mapping: Sequence[tuple] = [
         MovieHandler,
     ),
     (r'^/movie/(?P<camera_id>\d+)/(?P<op>delete_all)/(?P<group>.*?)/?$', MovieHandler),
+    # zipped like the pictures, by the same handler
+    (
+        r'^/movie/(?P<camera_id>\d+)/(?P<op>zipped)/(?P<group>.*?)/?$',
+        PictureHandler,
+        {'media_type': 'movie'},
+    ),
     (
         r'^/movie/(?P<camera_id>\d+)/playback/(?P<filename>.+?)/?$',
         MoviePlaybackHandler,
