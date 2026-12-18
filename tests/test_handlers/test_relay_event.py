@@ -151,3 +151,61 @@ class RelayMovieEndTest(HandlerTestCase):
 
 if __name__ == '__main__':
     tornado.testing.main()
+
+
+class RelayEventSnapshotsTest(HandlerTestCase):
+    """Pictures at an interval while motion is detected (#3093)."""
+
+    handler_cls = RelayEventHandler
+
+    _CAMERA: ClassVar[dict] = {
+        'target_dir': '/media/cam',
+        '@motion_detection': True,
+        '@event_snapshot_interval': 500,
+        'snapshot_filename': '%Y-%m-%d/%H-%M-%S',
+    }
+
+    def _event(self, event, camera):
+        with (
+            patch('motioneye.config.get_relay_secret', return_value=_RELAY_SECRET),
+            patch('motioneye.motionctl.motion_camera_id_to_camera_id', return_value=1),
+            patch('motioneye.config.get_camera', return_value=camera),
+            patch('motioneye.utils.is_local_motion_camera', return_value=True),
+            patch('motioneye.motionctl.set_motion_detected'),
+            patch('motioneye.eventsnapshots.start') as start,
+            patch('motioneye.eventsnapshots.stop') as stop,
+        ):
+            response = self.fetch(
+                f'/_relay_event/?event={event}&motion_camera_id=1',
+                method='POST',
+                body='{}',
+                headers={'X-Relay-Secret': _RELAY_SECRET},
+            )
+
+        self.assertEqual(200, response.code)
+        return start, stop
+
+    def test_the_start_of_an_event_starts_them(self):
+        start, _ = self._event('start', self._CAMERA)
+
+        start.assert_called_once_with(1, 500)
+
+    def test_the_end_of_an_event_stops_them(self):
+        _, stop = self._event('stop', self._CAMERA)
+
+        stop.assert_called_once_with(1)
+
+    def test_none_in_other_capture_modes(self):
+        start, _ = self._event('start', {**self._CAMERA, '@event_snapshot_interval': 0})
+
+        start.assert_not_called()
+
+    def test_none_without_still_images(self):
+        start, _ = self._event('start', {**self._CAMERA, 'snapshot_filename': ''})
+
+        start.assert_not_called()
+
+    def test_none_while_motion_detection_is_off(self):
+        start, _ = self._event('start', {**self._CAMERA, '@motion_detection': False})
+
+        start.assert_not_called()

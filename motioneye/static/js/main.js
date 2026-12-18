@@ -2075,6 +2075,7 @@ function cameraUi2Dict() {
         'image_quality': $('#imageQualitySlider').val(),
         'capture_mode': $('#captureModeSelect').val(),
         'snapshot_interval': $('#snapshotIntervalEntry').val(),
+        'event_snapshot_interval': $('#eventSnapshotIntervalEntry').val(),
         'preserve_pictures': $('#preservePicturesSelect').val() >= 0 ? $('#preservePicturesSelect').val() : $('#picturesLifetimeEntry').val(),
         'manual_snapshots': $('#manualSnapshotsSwitch')[0].checked,
 
@@ -2439,6 +2440,7 @@ function dict2CameraUi(dict) {
     $('#imageQualitySlider').val(dict['image_quality']); markHideIfNull('image_quality', 'imageQualitySlider');
     $('#captureModeSelect').val(dict['capture_mode']); markHideIfNull('capture_mode', 'captureModeSelect');
     $('#snapshotIntervalEntry').val(dict['snapshot_interval']); markHideIfNull('snapshot_interval', 'snapshotIntervalEntry');
+    $('#eventSnapshotIntervalEntry').val(dict['event_snapshot_interval']); markHideIfNull('event_snapshot_interval', 'eventSnapshotIntervalEntry');
     $('#preservePicturesSelect').val(dict['preserve_pictures']);
     if ($('#preservePicturesSelect').val() == null) {
         $('#preservePicturesSelect').val('-1');
