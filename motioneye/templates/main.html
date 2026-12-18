@@ -1237,6 +1237,116 @@
                             <td class="settings-item-value"><input type="text" class="styled notifications camera-config" id="commandEndNotificationsEntry" placeholder="{{ _("komando…") }}"></td>
                             <td><span class="help-mark" title="{{ _("Komando por esti lanĉa kiam moviĝokazaĵo finiĝas; multnombraj komandoj povas esti apartigitaj per dupunkto; ne uzu punktokompojn per komandoj; la sekvaj specialaj tokensoj estas akceptitaj: %Y = jaro, %m = monato, %d = dato, %H = horo, %M = minuto, %S = sekundo, %q = kadra nombro.") }}">?</span></td>
                         </tr>
+                        <tr class="settings-item">
+                            <td colspan="100"><div class="settings-item-separator"></div></td>
+                        </tr>
+                        <tr class="settings-item">
+                            <td class="settings-item-label"><span class="settings-item-label"><strong>{{ _("Actions when the camera") }}</strong></span></td>
+                            <td class="settings-item-value"><span class="settings-item-label"><strong>{{ _("is lost:") }}</strong></span></td>
+                        </tr>
+                        <tr class="settings-item">
+                            <td colspan="100"><div class="settings-item-separator"></div></td>
+                        </tr>
+                        <tr class="settings-item">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Alvoki URL") }}</span></td>
+                            <td class="settings-item-value"><input type="checkbox" class="styled notifications camera-config" id="webHookLostNotificationsEnabledSwitch"></td>
+                            <td><span class="help-mark" title="{{ _("enable this if you want a URL to be requested when motion loses the connection to the camera") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item" required="true" depends="webHookLostNotificationsEnabled" strip="true">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Reteja URL") }}</span></td>
+                            <td class="settings-item-value"><input type="text" class="styled notifications camera-config" id="webHookLostNotificationsUrlEntry" placeholder="e.g. http://example.com/notify/"></td>
+                            <td><span class="help-mark" title="{{ _("a single URL to be requested; the following special tokens are accepted: %Y = year, %m = month, %d = day, %H = hour, %M = minute, %S = second, %t = camera number") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item" depends="webHookLostNotificationsEnabled">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Metodo HTTP") }}</span></td>
+                            <td class="settings-item-value">
+                                <select class="styled notifications camera-config" id="webHookLostNotificationsHttpMethodSelect">
+                                    <option value="GET">GET</option>
+                                    <option value="POST">POST (query)</option>
+                                    <option value="POSTf">POST (form)</option>
+                                    <option value="POSTj">POST (json)</option>
+                                    <option value="POSTt">POST (text)</option>
+                                    <option value="PUT">PUT (query)</option>
+                                    <option value="PUTf">PUT (form)</option>
+                                    <option value="PUTj">PUT (json)</option>
+                                    <option value="PUTt">PUT (text)</option>
+                                </select>
+                            </td>
+                            <td><span class="help-mark" title="{{ _("La HTTP-metodo por uzi kiam vi petas URL (la donitaj URL-parametroj estos transdonitaj kiel indikite ĉi tie).") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item" depends="webHookLostNotificationsEnabled">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Verify certificate") }}</span></td>
+                            <td class="settings-item-value"><input type="checkbox" class="styled notifications camera-config" id="webHookLostNotificationsVerifySwitch"></td>
+                            <td><span class="help-mark" title="{{ _("check the server's TLS certificate against the trusted authorities of this system; turn this off only for a server with a self-signed certificate that you trust; the connection is then still encrypted, but the server is not authenticated") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item">
+                            <td colspan="100"><div class="settings-item-separator"></div></td>
+                        </tr>
+                        <tr class="settings-item">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Lanĉi komando") }}</span></td>
+                            <td class="settings-item-value"><input type="checkbox" class="styled notifications camera-config" id="commandLostNotificationsEnabledSwitch"></td>
+                            <td><span class="help-mark" title="{{ _("enable this if you want a command to be run when motion loses the connection to the camera") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item" required="true" depends="commandLostNotificationsEnabled" strip="true">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Komando") }}</span></td>
+                            <td class="settings-item-value"><input type="text" class="styled notifications camera-config" id="commandLostNotificationsEntry" placeholder="{{ _("komando…") }}"></td>
+                            <td><span class="help-mark" title="{{ _("commands to run; several commands can be separated by a semicolon; the following special tokens are accepted: %Y = year, %m = month, %d = day, %H = hour, %M = minute, %S = second, %t = camera number") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item">
+                            <td colspan="100"><div class="settings-item-separator"></div></td>
+                        </tr>
+                        <tr class="settings-item">
+                            <td class="settings-item-label"><span class="settings-item-label"><strong>{{ _("Actions when the camera") }}</strong></span></td>
+                            <td class="settings-item-value"><span class="settings-item-label"><strong>{{ _("is back:") }}</strong></span></td>
+                        </tr>
+                        <tr class="settings-item">
+                            <td colspan="100"><div class="settings-item-separator"></div></td>
+                        </tr>
+                        <tr class="settings-item">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Alvoki URL") }}</span></td>
+                            <td class="settings-item-value"><input type="checkbox" class="styled notifications camera-config" id="webHookFoundNotificationsEnabledSwitch"></td>
+                            <td><span class="help-mark" title="{{ _("enable this if you want a URL to be requested when motion has the camera back after losing it") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item" required="true" depends="webHookFoundNotificationsEnabled" strip="true">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Reteja URL") }}</span></td>
+                            <td class="settings-item-value"><input type="text" class="styled notifications camera-config" id="webHookFoundNotificationsUrlEntry" placeholder="e.g. http://example.com/notify/"></td>
+                            <td><span class="help-mark" title="{{ _("a single URL to be requested; the following special tokens are accepted: %Y = year, %m = month, %d = day, %H = hour, %M = minute, %S = second, %t = camera number") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item" depends="webHookFoundNotificationsEnabled">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Metodo HTTP") }}</span></td>
+                            <td class="settings-item-value">
+                                <select class="styled notifications camera-config" id="webHookFoundNotificationsHttpMethodSelect">
+                                    <option value="GET">GET</option>
+                                    <option value="POST">POST (query)</option>
+                                    <option value="POSTf">POST (form)</option>
+                                    <option value="POSTj">POST (json)</option>
+                                    <option value="POSTt">POST (text)</option>
+                                    <option value="PUT">PUT (query)</option>
+                                    <option value="PUTf">PUT (form)</option>
+                                    <option value="PUTj">PUT (json)</option>
+                                    <option value="PUTt">PUT (text)</option>
+                                </select>
+                            </td>
+                            <td><span class="help-mark" title="{{ _("La HTTP-metodo por uzi kiam vi petas URL (la donitaj URL-parametroj estos transdonitaj kiel indikite ĉi tie).") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item" depends="webHookFoundNotificationsEnabled">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Verify certificate") }}</span></td>
+                            <td class="settings-item-value"><input type="checkbox" class="styled notifications camera-config" id="webHookFoundNotificationsVerifySwitch"></td>
+                            <td><span class="help-mark" title="{{ _("check the server's TLS certificate against the trusted authorities of this system; turn this off only for a server with a self-signed certificate that you trust; the connection is then still encrypted, but the server is not authenticated") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item">
+                            <td colspan="100"><div class="settings-item-separator"></div></td>
+                        </tr>
+                        <tr class="settings-item">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Lanĉi komando") }}</span></td>
+                            <td class="settings-item-value"><input type="checkbox" class="styled notifications camera-config" id="commandFoundNotificationsEnabledSwitch"></td>
+                            <td><span class="help-mark" title="{{ _("enable this if you want a command to be run when motion has the camera back after losing it") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item" required="true" depends="commandFoundNotificationsEnabled" strip="true">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Komando") }}</span></td>
+                            <td class="settings-item-value"><input type="text" class="styled notifications camera-config" id="commandFoundNotificationsEntry" placeholder="{{ _("komando…") }}"></td>
+                            <td><span class="help-mark" title="{{ _("commands to run; several commands can be separated by a semicolon; the following special tokens are accepted: %Y = year, %m = month, %d = day, %H = hour, %M = minute, %S = second, %t = camera number") }}">?</span></td>
+                        </tr>
                     </table>
 
                     <!-- Working Schedule -->
