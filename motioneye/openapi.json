@@ -2086,6 +2086,85 @@
         ]
       }
     },
+    "/movie/{camera_id}/zipped/{group}/": {
+      "get": {
+        "summary": "Download a group of movies as a zip file",
+        "tags": [
+          "Movies"
+        ],
+        "responses": {
+          "200": {
+            "description": "Without `key`: the key of the prepared archive. With `key`: the archive.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "contentEncoding": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/NotForThisCamera"
+          },
+          "403": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "No such camera, or no prepared archive has this key; prepare it again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Two requests: the first, without `key`, builds the archive and returns its key; the second, with that key, downloads it. The first one is refused with `403` when opened as a link: a browser navigation, a request from another site, or one that accepts `text/html`.\n\nOpen to both users.",
+        "parameters": [
+          {
+            "name": "camera_id",
+            "in": "path",
+            "required": true,
+            "description": "The camera id, as listed by `/config/list/`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "description": "A folder of the camera's media, usually a date such as `2026-10-29`. `%2F`, an encoded `/`, for the files directly in the media folder.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/movie/{camera_id}/delete/{filename}/": {
       "post": {
         "summary": "Delete a movie",
