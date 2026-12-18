@@ -26,7 +26,7 @@ DURING = datetime(2026, 10, 31, 12, 0)
 OUTSIDE = datetime(2026, 10, 31, 20, 0)
 
 
-class WorkingScheduleTest(unittest.IsolatedAsyncioTestCase):
+class _ScheduleCase(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.camera = {
             '@working_schedule': '|'.join(['08:00-17:00'] * 7),
@@ -67,6 +67,8 @@ class WorkingScheduleTest(unittest.IsolatedAsyncioTestCase):
         self.datetime.now.return_value = now
         await wsswitch._check_ws()
 
+
+class WorkingScheduleTest(_ScheduleCase):
     async def test_a_manual_pause_lasts_until_the_schedule_changes(self):
         await self._check(DURING)
         self.set.assert_not_called()
@@ -146,6 +148,89 @@ class WorkingScheduleTest(unittest.IsolatedAsyncioTestCase):
         await self._check(DURING)
         await self._check(OUTSIDE)
         self.action.assert_not_called()
+
+
+class IntervalSnapshotsTest(_ScheduleCase):
+    """Motion takes its interval snapshots even while motion detection is paused,
+    so with a working schedule they are taken here during the schedule (#883)."""
+
+    def setUp(self):
+        super().setUp()
+        self.camera.update(
+            {'@snapshot_interval': 60, 'snapshot_filename': '%Y-%m-%d/%H-%M-%S'}
+        )
+        self.time = Mock(return_value=1000)  # 40 s before a multiple of 60
+        for patcher in (
+            patch.object(wsswitch, '_snapshots', {}),
+            patch.object(wsswitch, 'time', self.time),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def _taken_at(self, *times):
+        # the snapshots asked of motion at each of these times
+        spawn = wsswitch.IOLoop.current.return_value.spawn_callback
+        spawn.reset_mock()
+        for t in times:
+            self.time.return_value = t
+            wsswitch._take_snapshots()
+
+        return [c.args for c in spawn.call_args_list]
+
+    async def test_they_are_taken_at_each_multiple_during_the_schedule(self):
+        await self._check(DURING)
+
+        self.assertEqual(
+            [(motionctl.trigger_action, 1, 'snapshot')] * 2,
+            self._taken_at(1001, 1019, 1020, 1021, 1079, 1080),
+        )
+
+    async def test_none_are_taken_outside_the_schedule(self):
+        await self._check(DURING)
+        await self._check(OUTSIDE)
+
+        self.assertEqual([], self._taken_at(1020, 1080))
+
+    async def test_they_follow_the_schedule_type(self):
+        self.camera['@working_schedule_type'] = 'outside'
+        await self._check(DURING)
+        self.assertEqual([], self._taken_at(1020))
+
+        await self._check(OUTSIDE)
+        self.assertEqual(
+            [(motionctl.trigger_action, 1, 'snapshot')], self._taken_at(1080)
+        )
+
+    async def test_a_manual_pause_does_not_stop_them(self):
+        # they follow the schedule, as motion's own do the paused detection
+        await self._check(DURING)
+        self.enabled = False
+        await self._check(DURING)
+
+        self.assertEqual(
+            [(motionctl.trigger_action, 1, 'snapshot')], self._taken_at(1020)
+        )
+
+    async def test_none_are_asked_without_a_file_name(self):
+        # motion would crash on the action
+        self.camera['snapshot_filename'] = ''
+        await self._check(DURING)
+
+        self.assertEqual([], self._taken_at(1020))
+
+    async def test_none_are_taken_once_the_schedule_is_turned_off(self):
+        await self._check(DURING)
+        self.camera['@working_schedule'] = ''
+        await self._check(DURING)
+
+        self.assertEqual([], self._taken_at(1020))
+
+    async def test_none_are_taken_while_motion_is_not_running(self):
+        await self._check(DURING)
+        motionctl.running.return_value = False
+        await self._check(DURING)
+
+        self.assertEqual([], self._taken_at(1020))
 
 
 class DuringWorkingScheduleTest(unittest.TestCase):

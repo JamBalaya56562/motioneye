@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime
+from time import time
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -32,6 +33,12 @@ from motioneye import config, motionctl, utils
 # only enforced again when the schedule changes, so that a manual change lasts
 _ws_state: dict[int, bool] = {}
 
+# the cameras whose interval snapshots are taken here during the working schedule,
+# as motion takes its own even while motion detection is paused (#883): the
+# interval, and the interval since the epoch the last one was taken in, as motion
+# takes them at the multiples of the interval
+_snapshots: dict[int, list[int]] = {}
+
 
 def _start_check_ws() -> None:
     IOLoop.current().spawn_callback(_check_ws)
@@ -39,10 +46,12 @@ def _start_check_ws() -> None:
 
 def clear_cache() -> None:
     _ws_state.clear()
+    _snapshots.clear()
 
 
 def start() -> None:
     IOLoop.current().call_later(1, _start_check_ws)
+    IOLoop.current().call_later(1, _take_snapshots)
     logging.info(_('wsswitch komenciĝis'))
 
 
@@ -124,17 +133,48 @@ async def _switch_motion_detection_status(
     return None
 
 
+def _take_snapshots() -> None:
+    IOLoop.current().call_later(1, _take_snapshots)
+
+    now = int(time())
+    for camera_id, entry in _snapshots.items():
+        interval, taken = entry
+        if now // interval != taken:
+            entry[1] = now // interval
+            IOLoop.current().spawn_callback(
+                motionctl.trigger_action, camera_id, 'snapshot'
+            )
+
+
+def _follow_snapshots(camera_id: int, camera_config: dict, during: bool) -> None:
+    # without a file name, motion would crash on the action
+    interval = camera_config.get('@snapshot_interval') or 0
+    if not (during and interval > 0 and camera_config.get('snapshot_filename')):
+        _snapshots.pop(camera_id, None)
+
+    elif _snapshots.get(camera_id, [0])[0] != interval:
+        # the first one at the next multiple, as motion takes them
+        _snapshots[camera_id] = [interval, int(time()) // interval]
+
+
 async def _check_ws() -> None:
     # schedule the next call
     IOLoop.current().call_later(10, _start_check_ws)
 
     if not motionctl.running():
+        _snapshots.clear()
         return
 
     now = datetime.now()
-    for camera_id in config.get_camera_ids():
+    camera_ids = config.get_camera_ids()
+    for camera_id in list(_snapshots):
+        if camera_id not in camera_ids:
+            _snapshots.pop(camera_id)
+
+    for camera_id in camera_ids:
         camera_config = config.get_camera(camera_id)
         if not utils.is_local_motion_camera(camera_config):
+            _snapshots.pop(camera_id, None)
             continue
 
         working_schedule = camera_config.get('@working_schedule')
@@ -145,16 +185,19 @@ async def _check_ws() -> None:
             not working_schedule
         ):  # working schedule disabled, motion detection left untouched
             _ws_state.pop(camera_id, None)
+            _snapshots.pop(camera_id, None)
             continue
 
         if not motion_detection:  # motion detection explicitly disabled
             _ws_state.pop(camera_id, None)
+            _snapshots.pop(camera_id, None)
             continue
 
         now_during = _during_working_schedule(now, working_schedule)
         must_be_enabled = (now_during and working_schedule_type == 'during') or (
             not now_during and working_schedule_type == 'outside'
         )
+        _follow_snapshots(camera_id, camera_config, must_be_enabled)
 
         # motion does not pause emulated motion, so continuous recording keeps a
         # user event going during the schedule instead (#1630)
