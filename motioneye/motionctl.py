@@ -168,10 +168,13 @@ def start(deferred=False):
 
 
 def stop(invalidate=False):
-    from motioneye import mjpgclient
+    from motioneye import eventsnapshots, mjpgclient
 
     global _started, _motion_detection
     _started = False
+
+    # motion ends no event when it stops
+    eventsnapshots.stop_all()
 
     # Clear motion detection status cache
     _motion_detection = {}
@@ -289,7 +292,10 @@ async def set_motion_detection(camera_id: int, state: str) -> str | None:
         return error
 
     if state == 'pause':
+        from motioneye import eventsnapshots
+
         _motion_detected[camera_id] = False
+        eventsnapshots.stop(camera_id)
 
     stat = state.removesuffix('e')
     logging.debug(f'{stat}ing motion detection for camera {camera_id}')

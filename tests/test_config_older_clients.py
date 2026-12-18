@@ -161,6 +161,8 @@ _NOT_FORWARDED = {
     'web_hook_storage_verify': False,
     'motion_event_button': True,
     'motion_detection_button': True,
+    # stored only with its capture mode, which a 0.44 hub cannot choose
+    'event_snapshot_interval': 1000,
 }
 # what the camera answer carries besides settings
 _NOT_SETTINGS = {

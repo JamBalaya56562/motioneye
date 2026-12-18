@@ -718,6 +718,47 @@ class TestContinuousRecordingPictures(unittest.TestCase):
         self.assertFalse(camera['emulate_motion'])
 
 
+class TestEventSnapshots(unittest.TestCase):
+    # pictures at an interval while motion is detected (#3093)
+    motion_post43 = True
+    setUp = TestVideoParamsSave.setUp
+    _get = TestVideoParamsSave._get
+    _save = TestVideoParamsSave._save
+    _save_modes = TestContinuousRecordingPictures._save_modes
+
+    def test_the_interval_is_kept_by_motioneye(self):
+        ui, camera = self._save_modes(
+            'motion-triggered-interval',
+            'motion-triggered',
+            event_snapshot_interval=500,
+        )
+
+        self.assertEqual('motion-triggered-interval', ui['capture_mode'])
+        self.assertEqual(500, ui['event_snapshot_interval'])
+        self.assertEqual(500, camera['@event_snapshot_interval'])
+        # motion itself takes none of them
+        self.assertFalse(camera['picture_output'])
+        self.assertEqual(0, camera['snapshot_interval'])
+        self.assertTrue(camera['snapshot_filename'])
+
+    def test_other_modes_take_none(self):
+        self._save_modes(
+            'motion-triggered-interval',
+            'motion-triggered',
+            event_snapshot_interval=500,
+        )
+        ui, camera = self._save_modes('manual', 'motion-triggered')
+
+        self.assertEqual('manual', ui['capture_mode'])
+        self.assertEqual(0, camera['@event_snapshot_interval'])
+
+    def test_a_new_camera_takes_none(self):
+        ui = self._get()
+
+        self.assertEqual(0, config.get_camera(1)['@event_snapshot_interval'])
+        self.assertEqual(1000, ui['event_snapshot_interval'])
+
+
 class TestContinuousRecordingSchedule(unittest.TestCase):
     # continuous recording with a working schedule (#1630)
     motion_post43 = True
