@@ -1,17 +1,15 @@
 # PRs and branches (2026-12-17)
 
-94 of our PRs merged so far; the full history is in GitHub (`gh pr list --author JamBalaya56562 --state all`) and `archive/pr-drafts.md`.
+97 of our PRs merged so far; the full history is in GitHub (`gh pr list --author JamBalaya56562 --state all`) and `archive/pr-drafts.md`.
 
 ## Open PRs
 
 #3591, #3592, #3593, #3596 and #3598 merged 2026-12-17 (MichaIng); their branches are deleted.
 #3606 and #3608 merged 2026-12-18 (MichaIng); their branches are deleted.
+#3604, #3605 and #3607 merged 2026-12-20 (MichaIng); their branches are deleted.
 
 | PR | branch | fixes | state | note |
 |---|---|---|---|---|
-| #3604 | refactor/webhook-method | - (follow-up to #3591) | open, CI green | MichaIng's #3591 remark: method read as verb (POST/PUT) + body letter via re.fullmatch, no POST renaming; new test_every_method (9 methods) passes on old and new webhook.py; 881 passed; enhancement, Python, v0.45.0 |
-| #3605 | fix/timelapse-args | - | open | timelapse interval/framerate must be whole numbers >= 1, else 400 (was 500; interval 0 took 200 and failed later dividing by it); openapi minimum 1 + 400; 882 passed, new test fails on dev; bug, HTML/HTTP, Python |
-| #3607 | fix/test-email-tls | - | open | Test Email reads smtp_tls like sendmail.main() ('implicit' or .lower()=='true'); text "false"/"off" asked for STARTTLS before; 881 passed; bug, Python |
 
 ## Prepared, not submitted
 
@@ -31,7 +29,7 @@
 | feat/event-snapshots | #3093 | 313c7b1c, stocked 2026-12-18: new capture mode `motion-triggered-interval` (Motion Triggered (Interval), milliseconds, 100-86400000, stored as `@event_snapshot_interval`); the relayed start event starts a timer that asks `action/snapshot`, the stop event, motion stop and pausing detection stop it; one request at a time, a failing one ends it. MichaIng's preferred way on the issue. 3.9 CI clean (896); the 2 behaviour tests fail with dev's relay_event.py. Real Motion 4.7.0 in Docker, 500 ms: 2 pictures a second during both events (05:54:52-05:55:07, 05:55:33-05:55:48), none between. Conflicts only with feat/snapshots-schedule in config.py (adjacent `@snapshot_interval` lines; keep both keys, 907 passed): rebase whichever goes second. A 0.44 hub cannot choose the mode (unknown option) |
 | feat/camera-lost-hooks | #2400 | 6e214409, stocked 2026-12-18: Motion Notifications get "Actions when the camera is lost:" / "is back:" with a web hook and commands each (like the event end), written as `on_camera_lost` / `on_camera_found`, left out of the file while off; an `on_camera_lost` set as an Extra Motion Option before shows as the command; a 0.44 hub keeps them. Scope chosen by the user: web hook + command only (email/Telegram for camera events, MichaIng's wider alignment idea, not done). 3.9 CI clean (887); 6 of 7 new tests fail with dev's config.py. Real Motion 4.7.0 in Docker: stream off -> "Video signal lost" ran the web hook and the command, stream back -> "re-acquired" ran both. No conflicts with any stocked branch; all except feat/event-snapshots merged: 944 passed |
 | fix/manual-capture-snapshots | #1359 | bbb1ce42, stocked 2026-12-18: the manual capture mode hides "Enable manual snapshots" (`depends="captureMode!=manual"`) and saving it stores `@manual_snapshots` True, so the snapshot button, the mode's only way to take a picture, cannot be turned off. 3.9 CI clean (882); 1 of 2 new tests fails with dev's config.py. Conflicts only with feat/event-snapshots in tests/test_config.py (both add a class at the same spot; keep both: 898 passed). UI change not checked in a browser |
-| fix/disk-by-id-names | — (promised in #3565) | **held by the user ("まだ出さない")**; rebased 2026-12-19 onto 2812e7a1 (3d441fe8; all branches merged except feat/event-snapshots: 3.9 CI clean, 949 passed) |
+| fix/disk-by-id-names | — (promised in #3565) | **held by the user ("まだ出さない")**; rebased 2026-12-21 onto ade5139d (047dc554; all branches merged except feat/event-snapshots: 3.9 CI clean, 949 passed) |
 
 ## Ideas, not started
 
