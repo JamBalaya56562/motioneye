@@ -10,14 +10,14 @@
 
 | PR | branch | fixes | state | note |
 |---|---|---|---|---|
+| #3612 | fix/missing-media-404 | - | open | submitted 2026-12-21; 3dbc8c87, stocked 2026-12-18: movie playback/download of a missing file 500 (validate_absolute_path skipped StaticFileHandler's check), picture download empty 200; both 404 no such movie/picture; openapi 404 text; 883 passed, movie test fails on dev (picture part not re-run on dev; verified 2026-11-06 with a real server); bug, HTML/HTTP, Python |
+| #3613 | fix/config-add-fields | - | open | submitted 2026-12-21; f585e408, stocked 2026-12-18: `POST /config/add/` without a field add_camera() reads (proto, path, scheme/host/port, netcam username/password) gave 500; now `{"error": "missing host"}` like the remote id error; openapi 200 text; 886 passed, 5 of 6 new tests fail on dev; bug, HTML/HTTP, Python |
+| #3614 | fix/test-missing-settings | - | open | submitted 2026-12-21; b597d39c, stocked 2026-12-18: `/config/{id}/test/` without a setting: upload_service/network_share 500, email/telegram bare key name; now `missing <fields>` before the test (smtp_tls left out: #3607 makes it optional); openapi 200 text; 885 passed, 3 new tests fail on dev. Same function as #3606/#3607, merges clean; bug, HTML/HTTP, Python |
 
 ## Prepared, not submitted
 
 | branch | fixes | note |
 |---|---|---|
-| fix/config-add-fields | — | f585e408, stocked 2026-12-18: `POST /config/add/` without a field add_camera() reads (proto, path, scheme/host/port, netcam username/password) gave 500; now `{"error": "missing host"}` like the remote id error; openapi 200 text; 886 passed, 5 of 6 new tests fail on dev |
-| fix/missing-media-404 | — | 3dbc8c87, stocked 2026-12-18: movie playback/download of a missing file 500 (validate_absolute_path skipped StaticFileHandler's check), picture download empty 200; both 404 no such movie/picture; openapi 404 text; 883 passed, movie test fails on dev (picture part not re-run on dev; verified 2026-11-06 with a real server) |
-| fix/test-missing-settings | — | b597d39c, stocked 2026-12-18: `/config/{id}/test/` without a setting: upload_service/network_share 500, email/telegram bare key name; now `missing <fields>` before the test (smtp_tls left out: #3607 makes it optional); openapi 200 text; 885 passed, 3 new tests fail on dev. Same function as #3606/#3607, merges clean |
 | fix/delete-ungrouped | — | a87bb2d5, stocked 2026-12-18: a hub asks for `delete_all/ungrouped`; files were deleted but the answer was an error (folder `ungrouped` looked for); del_media_group now maps `ungrouped` like _list_media_files; 884 passed, 3 new tests fail on dev |
 | fix/movie-head | — | 352ce198, stocked 2026-12-18: HEAD on `/movie/{id}/playback|download/` gave 500 for any file (StaticFileHandler.head() takes one path, routes pass camera_id and filename); head() now calls get() without the body, same login check; 884 passed, 4 new tests fail on dev. Merges clean with the four stocked branches |
 | fix/action-answer | — | de02de1a, stocked 2026-12-18: a custom action answered an empty body, and check_command()'s later `finish_json({'status': ...})` only raised 'finish() called twice'; now `{}` at once, exit status only logged (user picked answering at once over waiting for the command); openapi 200 text; 882 passed, 2 new tests fail on dev |
