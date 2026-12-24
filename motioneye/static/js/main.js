@@ -2,6 +2,9 @@
 var CAMERA_FRAMES_CACHE_LIFETIME = 1000;
 
 var pushConfigs = {};
+var savedMainConfig = null; /* the settings in the UI as saved, to tell whether they are changed */
+var savedCameraConfig = null;
+var applyButtonTimer = null;
 var refreshDisabled = {}; /* dictionary indexed by cameraId, tells if refresh is disabled for a given camera */
 var singleViewCameraId = null;
 var fullScreenMode = false;
@@ -1985,6 +1988,7 @@ function dict2MainUi(dict) {
     $('#clientSecretEntry').val(dict['_client_secret'] || '');
 
     updateConfigUI();
+    savedMainConfig = JSON.stringify(mainUi2Dict());
 }
 
 function smtpTlsSetting() {
@@ -2232,6 +2236,7 @@ function dict2CameraUi(dict) {
         $('#videoDeviceEnabledSwitch')[0].error = true;
         $('#videoDeviceEnabledSwitch')[0].checked = true; /* so that the user can explicitly disable the camera */
         updateConfigUI();
+        savedCameraConfig = JSON.stringify(cameraUi2Dict());
 
         return;
     }
@@ -2601,6 +2606,7 @@ function dict2CameraUi(dict) {
     }
 
     updateConfigUI();
+    savedCameraConfig = JSON.stringify(cameraUi2Dict());
 }
 
 
@@ -2640,13 +2646,7 @@ function endProgress() {
 
     inProgress = false;
 
-    /* deal with the apply button */
-    if (Object.keys(pushConfigs).length === 0) {
-        hideApply();
-    }
-    else {
-        showApply();
-    }
+    updateApply();
 
     /* hide the settings progress lock */
     $('div.settings-progress').css('opacity', '0');
@@ -2697,7 +2697,8 @@ function showApply() {
     applyButton.html(i18n.gettext("Apliki"));
     applyButton.css('display', 'inline-block');
     applyButton.removeClass('progress');
-    setTimeout(function () {
+    clearTimeout(applyButtonTimer);
+    applyButtonTimer = setTimeout(function () {
         applyButton.css('opacity', '1');
     }, 10);
 }
@@ -2708,15 +2709,23 @@ function hideApply() {
     applyButton.css('opacity', '0');
     applyButton.removeClass('progress');
 
-    setTimeout(function () {
+    clearTimeout(applyButtonTimer);
+    applyButtonTimer = setTimeout(function () {
         applyButton.css('display', 'none');
     }, 500);
 }
 
-function isApplyVisible() {
-    var applyButton = $('#applyButton');
+function updateApply() {
+    if (inProgress) {
+        return; /* the button shows the progress, endProgress() calls this again */
+    }
 
-    return applyButton.is(':visible');
+    if (Object.keys(pushConfigs).length) {
+        showApply();
+    }
+    else {
+        hideApply();
+    }
 }
 
 function doApply() {
@@ -2796,6 +2805,15 @@ function doApply() {
 
                 $('#camera' + key).find('span.camera-name').text(config.name);
             });
+
+            /* what was applied is what is saved now */
+            if (pushConfigs['main']) {
+                savedMainConfig = JSON.stringify(pushConfigs['main']);
+            }
+            var cameraId = $('#cameraSelect').val();
+            if (pushConfigs[cameraId]) {
+                savedCameraConfig = JSON.stringify(pushConfigs[cameraId]);
+            }
 
             pushConfigs = {};
             endProgress();
@@ -3180,6 +3198,9 @@ function doTestUpload() {
         Object.keys(pushConfigs).forEach(function (id) {
             delete pushConfigs[id].upload_authorization_key;
         });
+        if (pushConfigs[cameraId]) {
+            pushCameraConfig(); /* nothing to apply if the key was the only change */
+        }
 
         hideModalDialog(); /* progress */
         if (data.error) {
@@ -3575,17 +3596,24 @@ function fetchCurrentCameraConfig(onFetch) {
     }
 }
 
+function pushConfig(key, config, savedConfig) {
+    /* settings changed back to what is saved need no apply */
+    if (JSON.stringify(config) === savedConfig) {
+        delete pushConfigs[key];
+    }
+    else {
+        pushConfigs[key] = config;
+    }
+
+    updateApply();
+}
+
 function pushMainConfig() {
     if (!initialConfigFetched) {
         return;
     }
 
-    var mainConfig = mainUi2Dict();
-
-    pushConfigs['main'] = mainConfig;
-    if (!isApplyVisible()) {
-        showApply();
-    }
+    pushConfig('main', mainUi2Dict(), savedMainConfig);
 }
 
 function pushCameraConfig() {
@@ -3600,10 +3628,7 @@ function pushCameraConfig() {
 
     var cameraConfig = cameraUi2Dict();
 
-    pushConfigs[cameraId] = cameraConfig;
-    if (!isApplyVisible()) {
-        showApply();
-    }
+    pushConfig(cameraId, cameraConfig, savedCameraConfig);
 
     /* also update the config stored in the camera frame div */
     var cameraFrame = getCameraFrame(cameraId);
