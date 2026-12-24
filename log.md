@@ -97,3 +97,5 @@
 - 2026-12-24: #3617 (kiosk login after every reboot) translated into English and labelled question, Raspberry Pi on the user's request; answered on the user's OK: point Chromium at the stream port, which needs no login. Checked in Docker (0.44.0, Motion 4.7.0): the old cookie gets 403 after a restart, the stream 200. Not tried on a Pi. Waiting for the reporter.
 - 2026-12-24: Added #3615 and #3616 to issues.tsv on the user's request: both closed by the user on 2026-12-21 as duplicates of #3527 (dev README's venv steps with 0.44.0 from PyPI); #3616 is pinned by Marijn0.
 - 2026-12-24: Stocked feat/upload-retry (397e6a18, #708) on the user's pick: failed uploads are tried again later, in memory only. 3.9 CI clean, 900 passed; live FTP check passed. Found on the way: `utils.urlopen` has no timeout (code reading, not reproduced).
+- 2026-12-24: Stocked fix/upload-timeout (1ef6af6c) on the user's OK: upload requests fail after 120 s without data instead of hanging. 3.9 CI clean, 891 passed.
+- 2026-12-24: #3617: translated the reporter's two new comments into English on the user's request; Motion cannot open the camera; reply drafted, not posted.
