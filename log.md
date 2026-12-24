@@ -103,3 +103,4 @@
 - 2026-12-24: Stocked feat/storage-commands (052f3e08, #2241): separate commands for movies and pictures. 893 passed alone, 963 merged; checked in the UI with a real Motion.
 - 2026-12-24: fix/upload-timeout (now 887a152b): its slow-upload test failed under load, as the test server copied the whole body on each read; `bytearray` now. 8 runs at once: 8 failed before, 8 passed after. Source unchanged.
 - 2026-12-24: #3617: translated the reporter's new comment into English on the user's request; reply drafted, not posted.
+- 2026-12-24: #3617 answered on the user's OK: power-cycle the camera, run `ffprobe` on the Pi, name the model. Waiting for the reporter.
