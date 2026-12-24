@@ -553,13 +553,23 @@
                             <td colspan="100"><div class="settings-item-separator"></div></td>
                         </tr>
                         <tr class="settings-item">
-                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Kuri Komando") }}</span></td>
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Run a command for movies") }}</span></td>
                             <td class="settings-item-value"><input type="checkbox" class="styled storage camera-config" id="commandStorageEnabledSwitch"></td>
                             <td><span class="help-mark" title="{{ _("ebligu ĉi tion, se vi volas ekzekuti komandon post kiam media dosiero estas kreita") }}">?</span></td>
                         </tr>
                         <tr class="settings-item" required="true" depends="commandStorageEnabled" strip="true">
                             <td class="settings-item-label"><span class="settings-item-label">{{ _("Ordono") }}</span></td>
                             <td class="settings-item-value"><input type="text" class="styled storage camera-config" id="commandStorageEntry" placeholder="{{ _("ordono…") }}"></td>
+                            <td><span class="help-mark" title="{{ _("Komando por esti plenumita post la kreo de plurmedia dosiero. Pluraj komandoj povas esti apartigitaj per punktoknomo; ne uzu punktoknomo en komandojn; la sekvaj specialaj tokensoj estas akceptitaj: %Y = jaro, %m = monato, %d = tago, %H = horo, %M = minuto, %S = sekundo, %q = kadra numero , %v = okaza numero, %f = dosiera vojo") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Run a command for pictures") }}</span></td>
+                            <td class="settings-item-value"><input type="checkbox" class="styled storage camera-config" id="commandStoragePictureEnabledSwitch"></td>
+                            <td><span class="help-mark" title="{{ _("ebligu ĉi tion, se vi volas ekzekuti komandon post kiam media dosiero estas kreita") }}">?</span></td>
+                        </tr>
+                        <tr class="settings-item" required="true" depends="commandStoragePictureEnabled" strip="true">
+                            <td class="settings-item-label"><span class="settings-item-label">{{ _("Ordono") }}</span></td>
+                            <td class="settings-item-value"><input type="text" class="styled storage camera-config" id="commandStoragePictureEntry" placeholder="{{ _("ordono…") }}"></td>
                             <td><span class="help-mark" title="{{ _("Komando por esti plenumita post la kreo de plurmedia dosiero. Pluraj komandoj povas esti apartigitaj per punktoknomo; ne uzu punktoknomo en komandojn; la sekvaj specialaj tokensoj estas akceptitaj: %Y = jaro, %m = monato, %d = tago, %H = horo, %M = minuto, %S = sekundo, %q = kadra numero , %v = okaza numero, %f = dosiera vojo") }}">?</span></td>
                         </tr>
                     </table>

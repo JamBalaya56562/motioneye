@@ -1158,6 +1158,17 @@ def _threshold_pixels(percent: float | str, width: int, height: int) -> int:
     return max(1, int(float(percent) * width * height / 100))
 
 
+def _custom_commands(data: dict, option: str) -> str:
+    # the user's commands of an event, without motionEye's relay and web hook
+    return '; '.join(
+        e
+        for e in utils.split_semicolon(data.get(option) or '')
+        if e
+        and 'relayevent' not in e
+        and not (' webhook ' in e and _parsable(e, option, data.get('@id', 0)))
+    )
+
+
 def _webhook_url_to_motion(url: str) -> str:
     # motion reads digits after % as the width of a conversion specifier and drops
     # them, so %20 in a URL turns into %; %% is a plain % to motion (#2818)
@@ -1849,8 +1860,19 @@ def motion_camera_ui_to_dict(ui: dict, prev_config: dict | None = None) -> dict:
             )
         )
 
-    if ui['command_storage_enabled']:
-        on_picture_save += utils.split_semicolon(ui['command_storage_exec'])
+    if 'command_storage_picture_enabled' in ui:
+        if ui['command_storage_picture_enabled']:
+            on_picture_save += utils.split_semicolon(ui['command_storage_picture_exec'])
+
+    else:
+        # a client that knows only one command for both, like a hub running 0.44:
+        # it sets that of the pictures too, unless they have their own
+        picture_commands = _custom_commands(prev_config, 'on_picture_save')
+        if picture_commands != _custom_commands(prev_config, 'on_movie_end'):
+            on_picture_save += utils.split_semicolon(picture_commands)
+
+        elif ui['command_storage_enabled']:
+            on_picture_save += utils.split_semicolon(ui['command_storage_exec'])
 
     data['on_picture_save'] = '; '.join(on_picture_save)
 
@@ -1921,6 +1943,7 @@ def motion_camera_dict_to_ui(data: dict) -> dict:
         'web_hook_storage_enabled': False,
         'web_hook_storage_verify': True,
         'command_storage_enabled': False,
+        'command_storage_picture_enabled': False,
         # text overlay
         'text_overlay': False,
         'left_text': 'camera-name',
@@ -2355,6 +2378,12 @@ def motion_camera_dict_to_ui(data: dict) -> dict:
     if command_storage:
         ui['command_storage_enabled'] = True
         ui['command_storage_exec'] = '; '.join(command_storage)
+
+    # picture save; its web hook is the same as at the movie end
+    picture_commands = _custom_commands(data, 'on_picture_save')
+    if picture_commands:
+        ui['command_storage_picture_enabled'] = True
+        ui['command_storage_picture_exec'] = picture_commands
 
     # extra motion options
     extra_options = []

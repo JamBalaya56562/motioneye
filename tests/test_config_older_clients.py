@@ -159,6 +159,8 @@ _NOT_FORWARDED = {
     'web_hook_notifications_verify': False,
     'web_hook_end_notifications_verify': False,
     'web_hook_storage_verify': False,
+    'command_storage_picture_enabled': True,
+    'command_storage_picture_exec': 'echo picture %f',
     'motion_event_button': True,
     'motion_detection_button': True,
 }
@@ -189,6 +191,10 @@ def _as_older_hub_posts(ui):
 class OlderClientTest(_ConfigCase):
     """A camera config posted without the settings added after 0.44.0, as a hub running
     0.44 forwards it for a remote camera, is saved, and keeps what the camera has."""
+
+    def setUp(self):
+        super().setUp()
+        self.camera['on_picture_save'] = 'echo picture %f'  # shown only while set
 
     def test_a_post_without_the_new_settings_keeps_the_stored_values(self):
         changed = dict(self.camera, **_NOT_DEFAULT)
