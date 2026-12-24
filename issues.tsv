@@ -365,7 +365,7 @@
 1312	closed:completed	-	2026-11-10	JamBalaya56562	-	question,motion,legacy motionEye	2026-11-10	Closing, as this works without a change: for `http://` camera URLs Motion (4.4 and later) opens the stream wit	-
 1315	open	-	-	-	-	motion,feature	-	-	+motion | Motion event hooks (low), `minimum_motion_frames`, `threshold` units, OpenCV in
 1317	closed:duplicate	-	2026-11-13	JamBalaya56562	#736	duplicate,enhancement,motion	2026-11-13	Closing as a duplicate of #736: continuous recording works by making Motion treat every frame as motion (`emul	bug → enhancement, +motion | by design (zagrim 2019-06-20): continu
-1322	open	-	-	-	-	enhancement	-	-	Apply button only when something really changed (baseline JSON per config) | M | Playwright
+1322	open	-	-	-	-	enhancement	-	-	Apply button only when something really changed (baseline JSON per config) | M | Playwright | stocked as feat/apply-only-changes fffc1f19 2026-12-24 (not submitted)
 1326	closed:completed	-	2026-11-10	JamBalaya56562	-	question,docker,legacy motionEye	2026-11-10	In Docker, motionEye only sees the paths mounted into the container, so `/media/username/drive` has to be mapp	completed, map the path with `-v` | question, +docker, +legacy motio
 1328	closed:duplicate	Duplicate	2026-11-09	JamBalaya56562	#302	duplicate,feature	2026-11-09	Closing as a duplicate of #302, which asks for the same: removing the oldest files when free space runs low. Y	not planned: duplicate of #302 (loop recording) | duplicate
 1330	closed:completed	-	2026-11-10	JamBalaya56562	-	question,Raspberry Pi,legacy motionEye	2026-11-10	As answered above: when the browser runs on the Pi itself, open `http://127.0.0.1:8765` (or `localhost`) inste	completed, open 127.0.0.1 on the Pi | question, +Raspberry Pi, +legacy motionEye
