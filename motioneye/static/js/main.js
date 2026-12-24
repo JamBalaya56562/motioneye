@@ -2049,6 +2049,8 @@ function cameraUi2Dict() {
         'web_hook_storage_verify': $('#webHookStorageVerifySwitch')[0].checked,
         'command_storage_enabled': $('#commandStorageEnabledSwitch')[0].checked,
         'command_storage_exec': $('#commandStorageEntry').val(),
+        'command_storage_picture_enabled': $('#commandStoragePictureEnabledSwitch')[0].checked,
+        'command_storage_picture_exec': $('#commandStoragePictureEntry').val(),
 
         /* text overlay */
         'text_overlay': $('#textOverlayEnabledSwitch')[0].checked,
@@ -2378,6 +2380,8 @@ function dict2CameraUi(dict) {
 
     $('#commandStorageEnabledSwitch')[0].checked = dict['command_storage_enabled']; markHideIfNull('command_storage_enabled', 'commandStorageEnabledSwitch');
     $('#commandStorageEntry').val(dict['command_storage_exec']);
+    $('#commandStoragePictureEnabledSwitch')[0].checked = dict['command_storage_picture_enabled']; markHideIfNull('command_storage_picture_enabled', 'commandStoragePictureEnabledSwitch');
+    $('#commandStoragePictureEntry').val(dict['command_storage_picture_exec']);
 
     /* text overlay */
     $('#textOverlayEnabledSwitch')[0].checked = dict['text_overlay']; markHideIfNull('text_overlay', 'textOverlayEnabledSwitch');
