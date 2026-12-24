@@ -93,3 +93,4 @@
 - 2026-12-21: Submitted #3612 (fix/missing-media-404), #3613 (fix/config-add-fields), #3614 (fix/test-missing-settings) on the user's request; re-checked on dev ade5139d: new tests fail with dev's source (2, 5, 4) and pass on the branches; milestone v0.45.0, assignee, labels bug, HTML/HTTP, Python.
 - 2026-12-21: #3611 labelled enhancement on the user's request; no duplicate found; noted the media browser already opens the newest name-sorted group.
 - 2026-12-21: #3611 commented on the user's OK: the browser opens the newest name-sorted folder; asked for the version and the file name templates (a day-first folder would not sort by date). Waiting for the reporter.
+- 2026-12-24: #3611 recorded as closed (completed, by the reporter, 2026-12-21): `%d-%m-%Y` folders did not sort by date; the user answered with `%Y-%m-%d` for the folder part, confirmed working by the reporter on 2026-12-22. No code change.
