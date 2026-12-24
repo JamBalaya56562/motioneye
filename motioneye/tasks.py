@@ -30,12 +30,14 @@ _POOL_SIZE: int = 1
 _MAX_TASKS: int = 100
 
 _pool: ThreadPoolExecutor | None = None
+_loop: IOLoop | None = None
 _pending_tasks: int = 0
 
 
 def start() -> None:
-    global _pool
+    global _pool, _loop
     _pool = ThreadPoolExecutor(max_workers=_POOL_SIZE)
+    _loop = IOLoop.current()
     logging.info(_('taskoj komenciĝis'))
 
 
@@ -53,12 +55,29 @@ def stop() -> None:
 
 
 def add(delay: int, func, tag: str | None = None, **params) -> None:
-    global _pending_tasks
     name: str = tag or func.__name__
 
     if _pending_tasks >= _MAX_TASKS:
         logging.error(f'skipping task {name!r}: limit of {_MAX_TASKS} tasks reached')
         return
+
+    _schedule(delay, func, name, params)
+
+
+def add_from_task(delay: int, func, tag: str | None = None, **params) -> None:
+    """Add a task from within a running one, i.e. not from the IOLoop's thread.
+
+    The limit of tasks does not apply: it is for a task to go on with its own work
+    later, so there is at most one more for each that runs."""
+    if _loop is None:
+        logging.error(f'skipping task {tag or func.__name__!r}: tasks not started')
+        return
+
+    _loop.add_callback(_schedule, delay, func, tag or func.__name__, params)
+
+
+def _schedule(delay: int, func, name: str, params: dict) -> None:
+    global _pending_tasks
 
     if delay > 0:
         logging.debug(f'adding task {name!r} in {delay} seconds')
