@@ -107,3 +107,4 @@
 - 2026-12-24: Stocked feat/apply-only-changes (fffc1f19, #1322) on the user's pick: Apply shows only while a setting differs from the saved one. Checked in the browser; 889 passed alone, 963 merged.
 - 2026-12-25: #3617: the camera works again after a power cycle; translated the reporter's new comment into English on the user's request; asks for a larger picture in the kiosk; reply drafted, not posted.
 - 2026-12-25: #3617 answered on the user's OK: `--force-device-scale-factor=1.75` in the kiosk line. Not tried on a Pi. Waiting for the reporter.
+- 2026-12-25: #3617 closed as completed on the user's OK, no further comment, no milestone (nothing changed in motionEye).
