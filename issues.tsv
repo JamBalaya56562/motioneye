@@ -140,7 +140,7 @@
 700	closed:not_planned	Not planned	2026-11-09	JamBalaya56562	-	question,Raspberry Pi,legacy motionEye	2026-11-09	jasaw answered this, and tigrrr found that H.264/OMX needed 256 MB of GPU memory there. Closing, as the questi	not planned: question answered | Raspberry Pi, legacy motionEye
 704	open	-	-	-	-	enhancement,security	-	-	enhancement | no current / retype password fields in `templates/main.html` / +security | current-pass
 706	closed:completed	-	2026-11-07	JamBalaya56562	-	question,legacy motionEye	2026-11-07	Closing, as the attached log shows the cause: making the movie previews fails with `OSError: [Errno 2] No such	-troubleshooting, +question | log showed ffmpeg could not be started
-708	open	-	-	-	-	enhancement,Raspberry Pi	-	-	enhancement | canonical: upload retries; `uploadservices.py` retries only auth (401) / +R
+708	open	-	-	-	-	enhancement,Raspberry Pi	-	-	enhancement | canonical: upload retries; `uploadservices.py` retries only auth (401) / +R | stocked as feat/upload-retry 397e6a18 2026-12-24 (not submitted)
 715	open	-	-	-	-	feature,security	-	-	feature | notify on login / +security | login notification
 716	closed:completed	-	2026-11-07	JamBalaya56562	-	question,legacy motionEye	2026-11-07	Closing as answered: as ccrisan said above, "Address already in use" means motionEye was already running as a 	-
 717	closed:not_planned	-	2026-11-07	JamBalaya56562	-	motion,troubleshooting,legacy motionEye,external bug	2026-11-07	Closing, as this was with Motion 4.1.1 and motionEye 0.38 on a Wi-Fi camera, and there were no further reports	-
