@@ -99,3 +99,4 @@
 - 2026-12-24: Stocked feat/upload-retry (397e6a18, #708) on the user's pick: failed uploads are tried again later, in memory only. 3.9 CI clean, 900 passed; live FTP check passed. Found on the way: `utils.urlopen` has no timeout (code reading, not reproduced).
 - 2026-12-24: Stocked fix/upload-timeout (1ef6af6c) on the user's OK: upload requests fail after 120 s without data instead of hanging. 3.9 CI clean, 891 passed.
 - 2026-12-24: #3617: translated the reporter's two new comments into English on the user's request; Motion cannot open the camera; reply drafted, not posted.
+- 2026-12-24: #3617 answered on the user's OK: asked for the camera type, whether it worked before, and `journalctl -t motion`. Waiting for the reporter.
