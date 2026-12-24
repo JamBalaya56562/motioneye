@@ -94,3 +94,4 @@
 - 2026-12-21: #3611 labelled enhancement on the user's request; no duplicate found; noted the media browser already opens the newest name-sorted group.
 - 2026-12-21: #3611 commented on the user's OK: the browser opens the newest name-sorted folder; asked for the version and the file name templates (a day-first folder would not sort by date). Waiting for the reporter.
 - 2026-12-24: #3611 recorded as closed (completed, by the reporter, 2026-12-21): `%d-%m-%Y` folders did not sort by date; the user answered with `%Y-%m-%d` for the folder part, confirmed working by the reporter on 2026-12-22. No code change.
+- 2026-12-24: #3617 (kiosk login after every reboot) translated into English and labelled question, Raspberry Pi on the user's request; answered on the user's OK: point Chromium at the stream port, which needs no login. Checked in Docker (0.44.0, Motion 4.7.0): the old cookie gets 403 after a restart, the stream 200. Not tried on a Pi. Waiting for the reporter.
