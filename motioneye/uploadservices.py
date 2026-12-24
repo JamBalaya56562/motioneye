@@ -28,6 +28,7 @@ from datetime import datetime
 from ftplib import FTP as FTPc
 from ftplib import FTP_TLS as FTPTLSc
 from hashlib import md5, sha256
+from http.client import HTTPResponse
 from inspect import isabstract
 from io import BytesIO, StringIO
 from mimetypes import guess_type
@@ -155,6 +156,29 @@ class UploadService(ABC):
         pass
 
 
+# seconds without any data before a request to an upload service fails; without a
+# timeout, one that is never answered would block all tasks for good. Long enough
+# for a slow uplink to send what the system still buffers before the answer comes
+_STALL_TIMEOUT: int = 120
+
+
+def _upload_request(url: str, body: bytes | None, headers: dict, **kwargs) -> Request:
+    """Return a request that sends its body in pieces.
+
+    A socket timeout counts for the whole of a sendall(), so it would limit the
+    upload of bytes as a whole. Of a file object, each block only has to go out
+    within the timeout."""
+    if body is None:
+        return Request(url, headers=headers, **kwargs)
+
+    headers = {**headers, 'Content-Length': str(len(body))}
+    return Request(url, data=BytesIO(body), headers=headers, **kwargs)
+
+
+def _urlopen(request: Request, **kwargs) -> HTTPResponse:
+    return utils.urlopen(request, timeout=_STALL_TIMEOUT, **kwargs)
+
+
 def _authorization_code(key: str) -> str:
     """Return the code from the address the browser was sent to, or the code."""
     query = parse_qs(urlparse(key.strip()).query)
@@ -247,9 +271,9 @@ class GoogleBase(UploadService, ABC):
         headers['Authorization'] = f'Bearer {self._credentials["access_token"]}'
 
         self.debug(f'requesting {url}')
-        request = Request(url, data=body, headers=headers, method=method)
+        request = _upload_request(url, body, headers, method=method)
         try:
-            response = utils.urlopen(request)
+            response = _urlopen(request)
 
         except HTTPError as e:
             # unauthorized, access token may have expired
@@ -320,7 +344,7 @@ class GoogleBase(UploadService, ABC):
         request = Request(self.TOKEN_URL, data=body, headers=headers)
 
         try:
-            response = utils.urlopen(request)
+            response = _urlopen(request)
 
         except HTTPError as e:
             error = json.load(e)
@@ -350,7 +374,7 @@ class GoogleBase(UploadService, ABC):
         request = Request(self.TOKEN_URL, data=body, headers=headers)
 
         try:
-            response = utils.urlopen(request)
+            response = _urlopen(request)
 
         except HTTPError as e:
             error = json.load(e)
@@ -778,9 +802,9 @@ class Dropbox(UploadService):
         headers['Authorization'] = f'Bearer {self._credentials["access_token"]}'
 
         self.debug(f'requesting {url}')
-        request = Request(url, data=body, headers=headers)
+        request = _upload_request(url, body, headers)
         try:
-            response = utils.urlopen(request)
+            response = _urlopen(request)
 
         except HTTPError as e:
             if (
@@ -848,7 +872,7 @@ class Dropbox(UploadService):
         request = Request(self.TOKEN_URL, data=body, headers=headers)
 
         try:
-            response = utils.urlopen(request)
+            response = _urlopen(request)
 
         except HTTPError as e:
             error = json.load(e)
@@ -877,7 +901,7 @@ class Dropbox(UploadService):
         request = Request(self.TOKEN_URL, data=body, headers=headers)
 
         try:
-            response = utils.urlopen(request)
+            response = _urlopen(request)
 
         except HTTPError as e:
             error = json.load(e)
@@ -909,16 +933,14 @@ class Webdav(UploadService):
             'ascii'
         )
         headers = {'Authorization': f'Basic {base64string}'}
-        if body is not None:
-            headers.update({'Content-Length': len(body)})
         self.debug(
             f'request: {method} {url}'
             f'{"" if self._verify else " (certificate check off)"}'
         )
-        request = Request(url, data=body, headers=headers)
+        request = _upload_request(url, body, headers)
         request.get_method = lambda: method
         try:
-            utils.urlopen(request, verify=self._verify)
+            _urlopen(request, verify=self._verify)
         except HTTPError as e:
             if method == 'MKCOL' and e.code == 405:
                 self.debug(
@@ -951,7 +973,7 @@ class Webdav(UploadService):
         self._request(
             self._endpoint_url.rstrip('/') + '/' + path + '/' + filename,
             'PUT',
-            bytearray(data),
+            data,
         )
         self.debug('upload done')
 
