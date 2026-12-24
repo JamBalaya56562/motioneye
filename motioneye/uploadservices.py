@@ -24,6 +24,7 @@ import sys
 import warnings
 from abc import ABC, abstractmethod
 from base64 import b64decode, b64encode
+from collections import deque
 from datetime import datetime
 from ftplib import FTP as FTPc
 from ftplib import FTP_TLS as FTPTLSc
@@ -34,18 +35,30 @@ from mimetypes import guess_type
 from os import stat
 from secrets import token_urlsafe
 from stat import S_IMODE
-from time import time
+from time import monotonic, time
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, quote, urlencode, urlparse
 from urllib.request import Request
 
-from motioneye import settings, utils
+from motioneye import settings, tasks, utils
 
 _STATE_FILE_NAME: str = 'uploadservices.json'
 _services: dict | None = None
 # PKCE code verifier per service, from creating its authorization link until its
 # key is redeemed, so that a code read from the redirect is of no use to others
 _code_verifiers: dict[str, str] = {}
+
+# Uploads that failed, to try again later (#708): when each failed first, and the
+# arguments of upload_media_file(). One is tried at a time, with longer and longer
+# waits while they fail, as each may keep the only task thread busy until it times
+# out. Used only by the tasks, so by one thread. A restart forgets them.
+_RETRY_MIN_DELAY: int = 60
+_RETRY_MAX_DELAY: int = 900
+_RETRY_LIFETIME: int = 86400
+_MAX_RETRIES: int = 1000
+_retries: deque[tuple[float, dict]] = deque()
+_retry_delay: int = _RETRY_MIN_DELAY
+_retry_scheduled: bool = False
 
 
 def _import_error(module: str, service: str) -> RuntimeError:
@@ -55,6 +68,10 @@ def _import_error(module: str, service: str) -> RuntimeError:
         f'{service} uploads need the Python module {module}, '
         f'install it with: sudo {sys.executable} -m pip install {module}'
     )
+
+
+class FileTooLargeError(RuntimeError):
+    pass
 
 
 class UploadService(ABC):
@@ -102,7 +119,7 @@ class UploadService(ABC):
         if st.st_size > self.MAX_FILE_SIZE:
             msg = f'file "{filename}" is too large ({st.st_size / 1024 / 1024}MB/{self.MAX_FILE_SIZE / 1024 / 1024}MB)'
             self.error(msg)
-            raise RuntimeError(msg)
+            raise FileTooLargeError(msg)
 
         try:
             with open(filename, 'rb') as f:
@@ -1474,24 +1491,115 @@ def upload_media_file(
     filename: str,
     clean_uploaded: bool = False,
 ) -> None:
+    upload: dict = {
+        'camera_id': camera_id,
+        'camera_name': camera_name,
+        'target_dir': target_dir,
+        'service_name': service_name,
+        'filename': filename,
+        'clean_uploaded': clean_uploaded,
+    }
+    if _upload_media_file(**upload):
+        return
+
+    if len(_retries) >= _MAX_RETRIES:
+        logging.error(
+            f'not trying to upload "{filename}" again: {_MAX_RETRIES} files are waiting'
+        )
+        return
+
+    _retries.append((monotonic(), upload))
+    _schedule_retry(_retry_delay)
+
+
+def _schedule_retry(delay: int) -> None:
+    global _retry_scheduled
+    if _retry_scheduled:
+        return
+
+    _retry_scheduled = True
+    logging.info(
+        f'failed uploads waiting: {len(_retries)}, next try in {delay} seconds'
+    )
+    tasks.add_from_task(delay, _retry_upload)
+
+
+def _retry_upload() -> None:
+    """Try the upload that waits for the longest time again."""
+    global _retry_scheduled, _retry_delay
+    _retry_scheduled = False
+
+    while _retries:
+        failed_at, upload = _retries.popleft()
+        if not _retry_wanted(upload):
+            continue
+
+        if _upload_media_file(**upload):
+            # the service answers again: go on with the next one at once
+            _retry_delay = _RETRY_MIN_DELAY
+            delay = 0
+
+        else:
+            _retry_delay = min(_retry_delay * 2, _RETRY_MAX_DELAY)
+            delay = _retry_delay
+            if monotonic() - failed_at < _RETRY_LIFETIME:
+                _retries.append((failed_at, upload))
+            else:
+                logging.error(f'giving up on uploading "{upload["filename"]}"')
+
+        if _retries:
+            _schedule_retry(delay)
+
+        return
+
+
+def _retry_wanted(upload: dict) -> bool:
+    # local import, as config imports this module
+    from motioneye import config
+
+    camera_id = upload['camera_id']
+    if camera_id not in config.get_camera_ids():
+        return False
+
+    # the settings may have changed since, and the file may be gone
+    camera_config = config.get_camera(camera_id)
+    upload['clean_uploaded'] = camera_config['@clean_uploaded']
+    return (
+        camera_config['@upload_enabled']
+        and camera_config['@upload_service'] == upload['service_name']
+        and os.path.exists(upload['filename'])
+    )
+
+
+def _upload_media_file(
+    camera_id: int,
+    camera_name: str,
+    target_dir: str,
+    service_name: str,
+    filename: str,
+    clean_uploaded: bool,
+) -> bool:
+    """Return whether this upload is done with, False to try it again later."""
     service: UploadService | None = _get_service(camera_id, service_name)
     if service is None:
         logging.error(
             f'service "{service_name}" not initialized for camera with id {camera_id}'
         )
-        return
+        return True
 
     try:
         service.upload_file(target_dir, filename, camera_name)
 
-    except Exception:
+    except Exception as e:
         logging.exception(f'failed to upload file "{filename}" with service {service}')
-        return  # upload failed: keep the local file
+        # upload failed: keep the local file; no later try helps if it is too large
+        # or gone
+        return isinstance(e, FileTooLargeError) or not os.path.exists(filename)
 
     # the caller passes clean_uploaded so we can skip the camera config lookup
     # and the mediafiles import entirely on the common path (feature disabled)
     if not clean_uploaded:
-        return
+        return True
 
     # upload succeeded and the camera removes its local copy after upload
     try:
@@ -1508,6 +1616,8 @@ def upload_media_file(
     except Exception:
         # never let a cleanup error affect the (already successful) upload
         logging.exception(f'failed to remove local file "{filename}" after upload')
+
+    return True
 
 
 def _load() -> dict[str, dict[str, UploadService]]:
