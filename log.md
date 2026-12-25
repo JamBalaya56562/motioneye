@@ -109,3 +109,4 @@
 - 2026-12-25: #3617 answered on the user's OK: `--force-device-scale-factor=1.75` in the kiosk line. Not tried on a Pi. Waiting for the reporter.
 - 2026-12-25: #3617 closed as completed on the user's OK, no further comment, no milestone (nothing changed in motionEye).
 - 2026-12-25: #3617: the reporter confirmed that 1.75 fits; comment translated into English on the user's request. Nothing left to do.
+- 2026-12-25: #3612: free-cup-holder-exe's review (missing files through a hub) reproduced and fixed in fix/hub-failed-fetch (5cd9717f), stocked as a separate PR on the user's pick; answered.
