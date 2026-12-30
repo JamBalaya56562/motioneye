@@ -114,3 +114,4 @@
 - 2026-12-31: #3614: free-cup-holder-exe's review reproduced and fixed in the PR (9d0acc01) on the user's request, description updated, answered.
 - 2026-12-31: #3613: free-cup-holder-exe's review reproduced and fixed in the PR (c6cda703) on the user's request, description updated, answered.
 - 2026-12-31: Submitted #3619 (fix/json-body-object, new) and #3620 (fix/movie-head) on the user's OK, five of our PRs are open now. fix/hub-failed-fetch still waits for #3612.
+- 2026-12-31: #3613: second review by free-cup-holder-exe (remote camera with null scheme/port/path still 500) reproduced with a real save, fixed in c4e5196c on the user's OK, answered.
