@@ -113,3 +113,4 @@
 - 2026-12-31: #3618 (Marijn0, hide the clear/invert mask rows while not editing) reviewed on the user's request: compared with dev in the browser, no findings, approved; labels JavaScript, CSS, HTML/HTTP added. Its pre-commit failure is pip-audit on Pillow 13.0.0 (CVE-2026-137940), which will hit our PRs too until Pillow is updated.
 - 2026-12-31: #3614: free-cup-holder-exe's review reproduced and fixed in the PR (9d0acc01) on the user's request, description updated, answered.
 - 2026-12-31: #3613: free-cup-holder-exe's review reproduced and fixed in the PR (c6cda703) on the user's request, description updated, answered.
+- 2026-12-31: Submitted #3619 (fix/json-body-object, new) and #3620 (fix/movie-head) on the user's OK, five of our PRs are open now. fix/hub-failed-fetch still waits for #3612.
