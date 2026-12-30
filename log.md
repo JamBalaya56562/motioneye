@@ -110,3 +110,4 @@
 - 2026-12-25: #3617 closed as completed on the user's OK, no further comment, no milestone (nothing changed in motionEye).
 - 2026-12-25: #3617: the reporter confirmed that 1.75 fits; comment translated into English on the user's request. Nothing left to do.
 - 2026-12-25: #3612: free-cup-holder-exe's review (missing files through a hub) reproduced and fixed in fix/hub-failed-fetch (5cd9717f), stocked as a separate PR on the user's pick; answered.
+- 2026-12-31: #3618 (Marijn0, hide the clear/invert mask rows while not editing) reviewed on the user's request: compared with dev in the browser, no findings, approved; labels JavaScript, CSS, HTML/HTTP added. Its pre-commit failure is pip-audit on Pillow 13.0.0 (CVE-2026-137940), which will hit our PRs too until Pillow is updated.
