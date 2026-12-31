@@ -118,3 +118,4 @@
 - 2026-12-31: free-cup-holder-exe confirmed #3613 (third commit), #3619 and #3620 on real servers; no changes asked, nothing to answer.
 - 2027-01-01: #3612 merged (Marijn0), also #3618. Branch fix/missing-media-404 deleted locally and on the fork, fork dev moved to 1daa9c03, all 20 branches rebased without conflicts and pushed; full 3.9 CI passed on each (merge of all: 976 passed, C901 in config.py only in the merge).
 - 2027-01-01: Submitted #3621 (fix/hub-failed-fetch) on the user's OK, as promised in the #3612 review; five of our PRs are open.
+- 2027-01-01: #3613, #3619, #3620 approved by Marijn0; answered Copilot on #3613 (covered by #3619) on the user's OK. pre-commit fails on every PR and on dev: pip-audit, pillow 13.0.0 GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940 (ImageMath, unused by motionEye), no fixed release yet; waiting, no PR.
