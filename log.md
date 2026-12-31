@@ -117,3 +117,4 @@
 - 2026-12-31: #3613: second review by free-cup-holder-exe (remote camera with null scheme/port/path still 500) reproduced with a real save, fixed in c4e5196c on the user's OK, answered.
 - 2026-12-31: free-cup-holder-exe confirmed #3613 (third commit), #3619 and #3620 on real servers; no changes asked, nothing to answer.
 - 2027-01-01: #3612 merged (Marijn0), also #3618. Branch fix/missing-media-404 deleted locally and on the fork, fork dev moved to 1daa9c03, all 20 branches rebased without conflicts and pushed; full 3.9 CI passed on each (merge of all: 976 passed, C901 in config.py only in the merge).
+- 2027-01-01: Submitted #3621 (fix/hub-failed-fetch) on the user's OK, as promised in the #3612 review; five of our PRs are open.
